@@ -1,95 +1,79 @@
 (function () {
   'use strict';
 
-  var logic = window.BinaryLogic;
-  var numbers = [13, 9, 45, 77, 128, 192, 255];
-  var cursor = 0;
-  var target = numbers[0];
-  var bits = [0, 0, 0, 0, 0, 0, 0, 0];
-  var ruler = document.getElementById('demo-ruler');
-  var row = document.getElementById('demo-row');
+  var board = document.getElementById('demo-board');
   var note = document.getElementById('demo-note');
-  var ticket;
-  var totalNode;
+  var targetNode = document.getElementById('demo-target');
+  var nextBtn = document.getElementById('demo-next');
+  if (!board || !note || !targetNode) return;
 
-  if (!logic || !ruler || !row) return;
+  var COLORS = ['#2a2622', '#3a2d25', '#4a3226', '#5c3a2b'];
+  var orders = [13, 10, 6, 15, 9, 7];
+  var cursor = 0;
+  var tiles = [8, 4, 2, 1];
+  var selected = new Set();
 
-  logic.BIT_VALUES.forEach(function (value, index) {
-    var place = document.createElement('span');
-    place.className = 'place';
-    place.textContent = String(value);
-    place.title = '2^' + (7 - index) + ' = ' + value;
-    ruler.appendChild(place);
-  });
-  var equals = document.createElement('span');
-  equals.className = 'eq';
-  equals.textContent = '=';
-  ruler.appendChild(equals);
+  function paint() {
+    var target = orders[cursor];
+    var sum = 0;
+    selected.forEach(function (i) {
+      sum += tiles[i];
+    });
+    targetNode.textContent = String(target);
+    board.innerHTML = tiles
+      .map(function (v, i) {
+        var on = selected.has(i);
+        var k = Math.log2(v);
+        return (
+          '<button type="button" class="demo-tile' +
+          (on ? ' on' : '') +
+          '" data-i="' +
+          i +
+          '" style="background:' +
+          COLORS[k] +
+          '"><span class="v">' +
+          v +
+          '</span><span class="b">' +
+          v.toString(2).padStart(4, '0') +
+          '</span></button>'
+        );
+      })
+      .join('');
+    board.querySelectorAll('.demo-tile').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var i = +btn.dataset.i;
+        if (selected.has(i)) selected.delete(i);
+        else selected.add(i);
+        paint();
+      });
+    });
+    if (sum === target) {
+      note.textContent = 'That fills the order. In Bit Merge, new tiles spawn and the next order arrives.';
+    } else if (sum > target) {
+      note.textContent = 'Over ' + target + '. Clear a tile, or tap Clear in the full game.';
+    } else {
+      note.textContent = 'Tap tiles that add up to ' + target + '.';
+    }
+  }
 
-  logic.BIT_VALUES.forEach(function (value, index) {
-    var button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'bit';
-    button.addEventListener('click', function () {
-      bits[index] = bits[index] ? 0 : 1;
+  if (nextBtn) {
+    nextBtn.addEventListener('click', function () {
+      cursor = (cursor + 1) % orders.length;
+      selected.clear();
       paint();
     });
-    row.appendChild(button);
-  });
-
-  ticket = document.createElement('div');
-  ticket.className = 'ticket';
-  var targetNode = document.createElement('strong');
-  targetNode.className = 'target';
-  totalNode = document.createElement('span');
-  totalNode.className = 'sum';
-  ticket.append(targetNode, totalNode);
-  row.appendChild(ticket);
-
-  document.getElementById('demo-next').addEventListener('click', function () {
-    cursor = (cursor + 1) % numbers.length;
-    target = numbers[cursor];
-    bits = [0, 0, 0, 0, 0, 0, 0, 0];
-    paint();
-  });
+  }
 
   var bestLine = document.getElementById('landing-best');
   try {
-    var saved = JSON.parse(localStorage.getItem('gamify.binary.progress') || 'null');
-    var scores = saved && saved.highScores ? saved.highScores : null;
-    var best = scores
-      ? Math.max(Number(scores[60]) || 0, Number(scores[120]) || 0, Number(scores[300]) || 0)
-      : Number(localStorage.getItem('gamify.binary.highScore'));
+    var best = Number(JSON.parse(localStorage.getItem('bm-best') || '0'));
     if (bestLine && Number.isFinite(best) && best > 0) {
       bestLine.hidden = false;
-      bestLine.textContent = 'Best score on this browser: ' + best.toLocaleString('en-US') + '.';
+      bestLine.textContent = 'Best Bit Merge score on this browser: ' + best.toLocaleString('en-US') + '.';
     }
   } catch (error) {
     /* This browser is not keeping the score. */
   }
 
   paint();
-
-  function paint() {
-    var total = logic.valueOf(bits);
-    targetNode.textContent = String(target);
-    totalNode.textContent = String(total);
-    totalNode.classList.toggle('over', total > target);
-    totalNode.classList.toggle('met', total === target);
-    ticket.classList.toggle('met', total === target);
-    row.querySelectorAll('.bit').forEach(function (button, index) {
-      var on = bits[index] === 1;
-      button.textContent = on ? '1' : '0';
-      button.classList.toggle('on', on);
-      button.setAttribute('aria-pressed', on ? 'true' : 'false');
-      button.setAttribute('aria-label', logic.BIT_VALUES[index] + (on ? ' on' : ' off'));
-    });
-    if (total === target) {
-      note.textContent = 'That row would clear. In the game, the next one is already on the way.';
-    } else if (total > target) {
-      note.textContent = 'Over ' + target + '. Turn a bit off.';
-    } else {
-      note.textContent = 'Turn on the places that add up to ' + target + '.';
-    }
-  }
 })();
