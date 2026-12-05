@@ -1,32 +1,23 @@
-# Hex Match — design note
+# Hex Defender
 
-## Family fit
+Arcade hex drill. Falling meteors carry a decimal or a bit string. Typing the matching hex answer fires the turret. Three shield hits end the round.
 
-Same paper sheet, stamp, moss, and Binary warm-up / race shell. New page at `/hex/`. Teaches hex ↔ nibbles / bytes. No Tetris, no gravity.
+## Waves
 
-## Core loop
+1. Decimal → 1 hex digit (`0`–`F`)
+2. 4-bit binary → 1 hex digit
+3. Decimal → 2 hex digits (`10`–`FF`)
+4. 8-bit binary → 2 hex digits
+5. Mixed labels, faster spawn
 
-- A column of rows (max six). Solving a row lets the ones under it move up.
-- Two directions:
-  - **Hex shown** — tap bits until they match (nibble or byte).
-  - **Bits shown** — type the hex on a 0–F keypad.
-- One teach retry for half credit; second miss reveals the answer.
-- Warm-up is eight clean clears. Then pick a 1 / 2 / 5 minute race.
+Ten kills advance the wave. Combos multiply score. Key helpers (decimal or binary tips under each key) stay on for the first two waves unless turned off in pause.
 
-## Ramp
+## Shell
 
-- First four warm-up clears: single nibble `0`–`F` (four bits, places 8 4 2 1).
-- Rest of warm-up and race: full byte as two hex digits ↔ eight bits.
+Same Gamify mast and footer as the other lessons. Play field, typed `0x` slots, and an 8×2 hex keypad sit under a violet-black HUD. Best score uses `localStorage` key `hexdef-best`.
 
-## Scoring
+## Code
 
-Same time curve as Binary: faster clears score more. Shared mute key `gamify.muted`. Progress in `gamify.hex.progress`.
-
-## Files
-
-| File | Role |
-|------|------|
-| `hex/index.html` | Page |
-| `js/hex-logic.js` | Pure rules |
-| `js/hex-game.js` | UI / clocks / sound |
-| `test/hex-logic.test.js` | Conversion and clear tests |
+- Rules: `js/hex-defender-logic.js`
+- Canvas / audio / menus: `js/hex-defender-game.js`
+- Tests: `node --test test/hex-defender-logic.test.js`
