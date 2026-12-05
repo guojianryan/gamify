@@ -8,7 +8,7 @@ Open it with any static server:
 python3 -m http.server 8000
 ```
 
-Then visit `/`, `/binary/` (Bit Merge), `/hex/` (Hex Defender), and `/gates/`.
+Then visit `/`, `/binary/` (Bit Merge), `/hex/` (Hex Defender), and `/gates/` (Logic Heist).
 
 ## Bit Merge
 
@@ -37,15 +37,15 @@ Arcade hex drill. Falling meteors carry a decimal or a bit string. Type the hex 
 node --test test/hex-defender-logic.test.js
 ```
 
-## Logic Gate Lab
+## Logic Heist
 
-Build a circuit that matches a Boolean expression. The truth table updates from the circuit you build, and a signal run walks every input combination through the gates.
+Night-heist Boolean lesson. Flip switches so LOCK = 1 without tripping ALARM, or repair missing chips to match a truth table.
 
-- Level 1 uses AND, OR and NOT. Level 2 adds XOR, NAND and NOR after six Level 1 solves (or “try this session”).
-- Matching is by truth-table behaviour, not circuit shape.
-- A gentle speed bonus rewards faster correct builds; relaxed mode turns the clock off.
-- Design note: `gates/DESIGN.md`. Report: `gates/REPORT.md`.
+- Twelve campaign vaults (crack and repair) with star scoring.
+- Heist Rush: 45-second random vaults, +10s per crack.
+- Design note: `gates/DESIGN.md`.
 
 ```bash
-node --test test/gate-logic.test.js
+node --test test/logic-heist-logic.test.js
 ```
+
