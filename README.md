@@ -8,7 +8,7 @@ Open it with any static server:
 python3 -m http.server 8000
 ```
 
-Then visit `/`, `/binary/` (Bit Merge), `/hex/`, and `/gates/`.
+Then visit `/`, `/binary/` (Bit Merge), `/hex/` (Hex Defender), and `/gates/`.
 
 ## Bit Merge
 
@@ -25,16 +25,16 @@ The rules live in `js/bit-merge-logic.js` and do not touch the page:
 node --test test/bit-merge-logic.test.js
 ```
 
-## Hex Match
+## Hex Defender
 
-Hex ↔ bits drill. Same warm-up / race shell as the old binary conversion drill. First four clean clears are one nibble (`0`–`F`); then a full byte.
+Arcade hex drill. Falling meteors carry a decimal or a bit string. Type the hex answer to blast them. Three shield hits end the round.
 
-- Hex on the right: tap bits until they match.
-- Bits already set: type the hex on a 0–F keypad.
+- Waves grow from one hex digit to a full byte, then mix labels and speed up.
+- Ten kills advance the wave. Combos multiply score.
 - Design note: `hex/DESIGN.md`.
 
 ```bash
-node --test test/hex-logic.test.js
+node --test test/hex-defender-logic.test.js
 ```
 
 ## Logic Gate Lab
