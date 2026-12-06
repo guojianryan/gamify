@@ -26,10 +26,14 @@ test('waveInfo / stage and wcfg ramp difficulty', () => {
   assert.equal(L.waveInfo(2).d, 2);
   assert.equal(L.stage(99).sub, L.WAVES[4].sub);
   const w0 = L.wcfg(0);
+  const w2 = L.wcfg(2);
   const w4 = L.wcfg(4);
   assert.equal(w0.count, 7);
   assert.equal(w4.count, 15);
-  assert.ok(w0.gap > w4.gap);
+  // Wave 3+ (2-digit) keeps a wider spawn gap than early 1-digit waves.
+  assert.ok(w2.gap > w0.gap);
+  assert.ok(w4.gap >= 1.9);
+  assert.ok(w2.gap > w4.gap);
   assert.ok(w0.trav > w4.trav);
   assert.ok(w4.hp > w0.hp);
 });
