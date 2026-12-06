@@ -20,7 +20,7 @@ Spawn count, gap, travel time, and HP ramp with the wave index via `wcfg`. Key h
 
 ## Towers
 
-Abstract circuit nodes (same hex/octagon language as the core and ⊕ slots), not detailed turrets.
+Opaque type-colored hex chips with a white `1` / `8` / `N` glyph (same hex language as the core), not gun turrets. Empty ⊕ slots stay muted until you build.
 
 | Type | Cost | Role |
 |------|------|------|
