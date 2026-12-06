@@ -7,86 +7,111 @@ function sequence(values) {
   return () => values[index++ % values.length];
 }
 
-test('hx pads uppercase hex to the requested width', () => {
+test('hx pads uppercase hex; WAVES and TYPES are defined', () => {
   assert.equal(L.hx(11, 1), 'B');
   assert.equal(L.hx(183, 2), 'B7');
   assert.equal(L.hx(0, 2), '00');
   assert.equal(L.HEX.length, 16);
-  assert.equal(L.GOAL, 10);
-  assert.equal(L.WAVE_META.length, 5);
+  assert.equal(L.WAVES.length, 5);
+  assert.equal(L.BEST_KEY, 'hexdef-td-best');
+  assert.equal(L.TYPES.bit.cost, 40);
+  assert.equal(L.TYPES.byte.cost, 70);
+  assert.equal(L.TYPES.frost.cost, 55);
+  assert.equal(L.PATH.length, 9);
+  assert.equal(L.SLOTS.length, 10);
 });
 
-test('wave configs tighten fall speed and raise the meteor cap', () => {
-  const w0 = L.cfg(0);
-  const w4 = L.cfg(4);
-  assert.ok(w0.fall > w4.fall);
-  assert.ok(w0.gap > w4.gap);
-  assert.equal(w0.max, 3);
-  assert.equal(w4.max, 6);
+test('waveInfo / stage and wcfg ramp difficulty', () => {
   assert.equal(L.waveInfo(0).d, 1);
   assert.equal(L.waveInfo(2).d, 2);
-  assert.equal(L.waveInfo(99).sub, L.WAVE_META[4].sub);
+  assert.equal(L.stage(99).sub, L.WAVES[4].sub);
+  const w0 = L.wcfg(0);
+  const w4 = L.wcfg(4);
+  assert.equal(w0.count, 7);
+  assert.equal(w4.count, 15);
+  assert.ok(w0.gap > w4.gap);
+  assert.ok(w0.trav > w4.trav);
+  assert.ok(w4.hp > w0.hp);
 });
 
-test('makeQuestion respects wave ranges and labels', () => {
-  const dec = L.makeQuestion(0, sequence([0.7]));
+test('makeBugQuestion and bugLabel respect wave kinds', () => {
+  const dec = L.makeBugQuestion(0, sequence([0.7]));
   assert.equal(dec.kind, 'dec');
   assert.ok(dec.v >= 0 && dec.v < 16);
   assert.equal(dec.ans, L.hx(dec.v, 1));
-  assert.equal(L.meteorLabel(dec), String(dec.v));
+  assert.equal(L.bugLabel(dec), String(dec.v));
 
-  const bin = L.makeQuestion(1, sequence([0.5]));
+  const bin = L.makeBugQuestion(1, sequence([0.5]));
   assert.equal(bin.kind, 'bin');
-  assert.equal(L.meteorLabel(bin), bin.v.toString(2).padStart(4, '0'));
+  assert.equal(L.bugLabel(bin), bin.v.toString(2).padStart(4, '0'));
 
-  const byte = L.makeQuestion(2, sequence([0.1]));
+  const byte = L.makeBugQuestion(2, sequence([0.1]));
   assert.equal(byte.kind, 'dec');
   assert.ok(byte.v >= 16 && byte.v < 256);
   assert.equal(byte.ans.length, 2);
+
+  const mix = L.makeBugQuestion(4, sequence([0.2, 0.4]));
+  assert.ok(mix.kind === 'dec' || mix.kind === 'bin');
+  assert.equal(mix.ans.length, 2);
 });
 
-test('candidates and pickTarget follow typed prefixes', () => {
-  const mets = [
-    { ans: 'A', y: 10, dead: false },
-    { ans: 'B7', y: 40, dead: false },
-    { ans: 'B1', y: 80, dead: false },
-    { ans: 'C', y: 20, dead: true }
+test('candidates and pickTarget prefer highest path progress s', () => {
+  const bugs = [
+    { ans: 'A', s: 0.1, dead: false },
+    { ans: 'B7', s: 0.4, dead: false },
+    { ans: 'B1', s: 0.8, dead: false },
+    { ans: 'C', s: 0.2, dead: true }
   ];
   assert.deepEqual(
-    L.candidates(mets, 'B').map((m) => m.ans).sort(),
+    L.candidates(bugs, 'B').map((m) => m.ans).sort(),
     ['B1', 'B7']
   );
-  assert.equal(L.pickTarget(mets, 'B7').ans, 'B7');
-  assert.equal(L.pickTarget(mets, 'B1').y, 80);
-  assert.equal(L.pickTarget(mets, 'ZZ'), null);
+  assert.equal(L.pickTarget(bugs, 'B7').ans, 'B7');
+  assert.equal(L.pickTarget(bugs, 'B1').s, 0.8);
+  const same = [
+    { ans: 'AA', s: 0.2, dead: false },
+    { ans: 'AA', s: 0.9, dead: false }
+  ];
+  assert.equal(L.pickTarget(same, 'AA').s, 0.9);
+  assert.equal(L.pickTarget(bugs, 'ZZ'), null);
 });
 
-test('scoring grows with digits, combo, and wave', () => {
+test('scoreGain and gold bonuses', () => {
   assert.equal(L.scoreGain(1, 1, 0), Math.round(10 * 1.1));
   assert.ok(L.scoreGain(2, 10, 3) > L.scoreGain(1, 1, 0));
+  assert.equal(L.goldZap(1), 8);
+  assert.equal(L.goldZap(3), 10);
+  assert.equal(L.goldWaveClear(2), 30);
+  assert.equal(L.goldEarly(4.2), 10);
 });
 
-test('afterKill advances the wave every GOAL clears', () => {
-  const mid = L.afterKill({ kills: 5, wave: 0 });
-  assert.equal(mid.kills, 6);
-  assert.equal(mid.waveAdvanced, false);
-
-  const up = L.afterKill({ kills: 9, wave: 1 });
-  assert.equal(up.kills, 0);
-  assert.equal(up.wave, 2);
-  assert.equal(up.waveAdvanced, true);
+test('tstat scales with tower level', () => {
+  const base = L.tstat({ type: 'bit', lv: 1 }, 100);
+  const up = L.tstat({ type: 'bit', lv: 3 }, 100);
+  assert.ok(up.dmg > base.dmg);
+  assert.ok(up.rng > base.rng);
+  assert.ok(up.rate > base.rate);
+  const frost = L.tstat({ type: 'frost', lv: 1 }, 1);
+  assert.ok(frost.slow > 0);
+  assert.equal(L.upgradeCost('byte', 1), Math.round(70 * 0.75));
+  assert.equal(L.sellRefund(100), 60);
 });
 
-test('createState and accuracy helpers', () => {
+test('createState matches TD start fields', () => {
   const s = L.createState(3);
   assert.equal(s.wave, 3);
-  assert.equal(s.shields, 3);
+  assert.equal(s.lives, 10);
+  assert.equal(s.gold, 100 + 3 * 60);
+  assert.equal(s.phase, 'build');
+  assert.equal(s.breakT, 15);
   assert.equal(s.score, 0);
+  assert.deepEqual(s.en, []);
+  assert.deepEqual(s.towers, {});
   assert.equal(L.accuracy(8, 2), 80);
   assert.equal(L.accuracy(0, 0), 0);
 });
 
-test('best score round-trips through storage', () => {
+test('best score round-trips through hexdef-td-best', () => {
   const store = {
     data: {},
     getItem(k) {
@@ -98,5 +123,6 @@ test('best score round-trips through storage', () => {
   };
   assert.equal(L.readBest(store), 0);
   L.writeBest(store, 900);
+  assert.equal(store.data[L.BEST_KEY], '900');
   assert.equal(L.readBest(store), 900);
 });

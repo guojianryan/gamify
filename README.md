@@ -27,10 +27,11 @@ node --test test/bit-merge-logic.test.js
 
 ## Hex Defender
 
-Arcade hex drill. Falling meteors carry a decimal or a bit string. Type the hex answer to blast them. Three shield hits end the round.
+Tower defence with a hex keypad. Bugs march a winding path to your hex core. Build Bit, Byte, and Frost towers, then type hex to vaporise bugs.
 
-- Waves grow from one hex digit to a full byte, then mix labels and speed up.
-- Ten kills advance the wave. Combos multiply score.
+- Waves grow from one hex digit to a full byte, then mix labels and tougher bugs.
+- Build during the break, send early for gold, upgrade towers up to level 3.
+- Best score stays in this browser (`localStorage` key `hexdef-td-best`).
 - Design note: `hex/DESIGN.md`.
 
 ```bash

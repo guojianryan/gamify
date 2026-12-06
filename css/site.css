@@ -2847,6 +2847,7 @@ body[data-game="hex-defender"] {
   --hd-mint: #5ef2c2;
   --hd-coral: #ff7a59;
   --hd-gold: #ffd166;
+  --hd-ice: #8fb8ff;
   --hd-bad: #ff4d6d;
   --hd-display: "Chakra Petch", system-ui, sans-serif;
 }
@@ -2909,7 +2910,7 @@ body[data-game="hex-defender"] .colophon {
 
 .hd-st {
   display: flex;
-  gap: 14px;
+  gap: 12px;
   margin-left: auto;
   text-align: right;
 }
@@ -2923,12 +2924,16 @@ body[data-game="hex-defender"] .colophon {
 }
 
 .hd-st b {
-  font: 700 20px var(--hd-display);
+  font: 700 19px var(--hd-display);
   white-space: nowrap;
   color: var(--hd-ink);
 }
 
-#combo {
+body[data-game="hex-defender"] #lives {
+  color: var(--hd-bad);
+}
+
+body[data-game="hex-defender"] #gold {
   color: var(--hd-gold);
 }
 
@@ -2940,6 +2945,7 @@ body[data-game="hex-defender"] .colophon {
   overflow: hidden;
   border: 1.5px solid var(--hd-line);
   background: radial-gradient(120% 80% at 50% 110%, #2a1745 0%, #120b20 55%, #0b0714 100%);
+  touch-action: manipulation;
 }
 
 .hd-field canvas {
@@ -2950,11 +2956,133 @@ body[data-game="hex-defender"] .colophon {
   display: block;
 }
 
+.hd-tip {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--hd-soft);
+  background: #0b0714cc;
+  padding: 4px 10px;
+  border-radius: 999px;
+  pointer-events: none;
+  max-width: 52%;
+  font-family: var(--mono);
+  z-index: 1;
+}
+
+.hd-next {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--hd-gold);
+  background: #0b0714e6;
+  color: var(--hd-gold);
+  font: 700 15px var(--hd-display);
+  display: none;
+  cursor: pointer;
+  z-index: 1;
+  text-align: left;
+}
+
+.hd-next.on {
+  display: block;
+}
+
+.hd-next small {
+  font: 500 11px var(--mono);
+  color: var(--hd-soft);
+  display: block;
+  margin-top: -2px;
+}
+
+.hd-pop {
+  position: absolute;
+  width: 196px;
+  background: #151022f5;
+  border: 1.5px solid var(--hd-line);
+  border-radius: 14px;
+  padding: 8px;
+  display: none;
+  z-index: 2;
+  box-shadow: 0 10px 30px #0008;
+  color: var(--hd-ink);
+  font-family: var(--mono);
+}
+
+.hd-pop.on {
+  display: block;
+}
+
+.hd-pop h3 {
+  margin: 2px 4px 6px;
+  font: 700 15px var(--hd-display);
+  color: var(--hd-ink);
+}
+
+.hd-pop button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  border: 1.5px solid var(--hd-line);
+  border-radius: 10px;
+  background: #0b0714;
+  padding: 4px 8px;
+  margin-top: 5px;
+  text-align: left;
+  font-size: 13px;
+  color: var(--hd-ink);
+  cursor: pointer;
+  font-family: var(--mono);
+}
+
+.hd-pop button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.hd-pop button i {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  flex: none;
+}
+
+.hd-pop button span {
+  flex: 1;
+  line-height: 1.15;
+}
+
+.hd-pop button span small {
+  display: block;
+  color: var(--hd-soft);
+  font-size: 11px;
+}
+
+.hd-pop button em {
+  font-style: normal;
+  color: var(--hd-gold);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hd-pop-max {
+  margin: 4px;
+  font-size: 12px;
+  color: var(--hd-soft);
+}
+
 .hd-banner {
   position: absolute;
   left: 0;
   right: 0;
-  top: 34%;
+  top: 30%;
   text-align: center;
   pointer-events: none;
   opacity: 0;
@@ -2997,11 +3125,19 @@ body[data-game="hex-defender"] .colophon {
   padding: 10px 0 8px;
   min-height: 62px;
   font-family: var(--mono);
+  position: relative;
 }
 
 .hd-typed .hd-p {
   color: var(--hd-mint);
   font: 700 20px var(--mono);
+}
+
+.hd-typed .hd-cb {
+  position: absolute;
+  right: 4px;
+  font: 700 18px var(--hd-display);
+  color: var(--hd-gold);
 }
 
 .hd-slot {

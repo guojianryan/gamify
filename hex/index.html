@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hex Defender — Gamify</title>
-  <meta name="description" content="Meteors carry decimal or binary numbers. Type the hex to blast them before they hit your shields.">
+  <meta name="description" content="Bugs march a winding path to your hex core. Build Bit, Byte, and Frost towers, then type hex to vaporise them.">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="Gamify">
@@ -36,13 +36,17 @@
           </button>
           <div class="hd-st">
             <div><span>wave</span><b id="wave">1</b></div>
-            <div><span>combo</span><b id="combo">×0</b></div>
+            <div><span>core</span><b id="lives">10</b></div>
+            <div><span>gold</span><b id="gold">0</b></div>
             <div><span>score</span><b id="score">0</b></div>
           </div>
         </div>
 
         <div class="hd-field" id="field">
           <canvas id="cv"></canvas>
+          <div class="hd-tip" id="tip">Tap a ⊕ slot to build</div>
+          <button type="button" class="hd-next" id="next"></button>
+          <div class="hd-pop" id="pop"></div>
           <div class="hd-banner" id="banner"><b id="banTitle">Wave 1</b><span id="banSub">decimal → 1 hex digit</span></div>
         </div>
 
@@ -53,9 +57,10 @@
       <section class="section tips">
         <h2>How Hex Defender works</h2>
         <ul>
-          <li>Meteors show a decimal or a bit string. Type the hex answer on the keypad (or keyboard).</li>
-          <li>One hex digit covers 0–15. Two digits cover a full byte: left digit is sixteens.</li>
-          <li>Streaks multiply the score. Three meteors that reach the ground end the round.</li>
+          <li>Bugs march a winding path toward the hex core. Ten leaks and the core falls.</li>
+          <li><b>Bit blaster</b> (40g) fires fast at one target. <b>Byte cannon</b> (70g) hits a splash. <b>Null frost</b> (55g) slows bugs.</li>
+          <li>Type each bug’s number in hex on the keypad (or keyboard) to zap it for score and gold. Towers chip away on their own.</li>
+          <li>Build during the break, then send the wave early for a gold bonus. Upgrade towers up to level 3.</li>
         </ul>
       </section>
     </main>

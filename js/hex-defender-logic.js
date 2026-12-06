@@ -1,6 +1,5 @@
-// Pure rules for Hex Defender: falling meteors carry decimal or binary
-// labels; typing the matching hex answer blasts them. Waves grow in width
-// and mix of labels. Three shield hits end the round.
+// Pure rules for Hex Defender (tower defence): bugs march a winding path
+// to the hex core; Bit/Byte/Frost towers chip them; typing hex vaporises them.
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) {
@@ -12,15 +11,71 @@
   'use strict';
 
   var HEX = '0123456789ABCDEF';
-  var GOAL = 10;
-  var BEST_KEY = 'hexdef-best';
+  var BEST_KEY = 'hexdef-td-best';
 
-  var WAVE_META = Object.freeze([
-    Object.freeze({ sub: 'decimal → 1 hex digit', d: 1, kind: 'dec', max: 16 }),
-    Object.freeze({ sub: '4-bit binary → 1 hex digit', d: 1, kind: 'bin', max: 16 }),
-    Object.freeze({ sub: 'decimal → 2 hex digits', d: 2, kind: 'dec', min: 16, max: 256 }),
-    Object.freeze({ sub: '8-bit binary → 2 hex digits', d: 2, kind: 'bin', max: 256 }),
-    Object.freeze({ sub: 'mixed, faster!', d: 2, kind: 'mix', max: 256 })
+  var WAVES = Object.freeze([
+    Object.freeze({ sub: 'decimal → 1 hex digit', d: 1, kind: 'dec' }),
+    Object.freeze({ sub: '4-bit binary → 1 hex digit', d: 1, kind: 'bin' }),
+    Object.freeze({ sub: 'decimal → 2 hex digits', d: 2, kind: 'dec' }),
+    Object.freeze({ sub: '8-bit binary → 2 hex digits', d: 2, kind: 'bin' }),
+    Object.freeze({ sub: 'mixed — and tougher bugs', d: 2, kind: 'mix' })
+  ]);
+
+  var TYPES = Object.freeze({
+    bit: Object.freeze({
+      name: 'Bit blaster',
+      note: 'fast, single target',
+      cost: 40,
+      col: '#5ef2c2',
+      rng: 0.25,
+      rate: 2.2,
+      dmg: 1
+    }),
+    byte: Object.freeze({
+      name: 'Byte cannon',
+      note: 'slow, splash damage',
+      cost: 70,
+      col: '#ffd166',
+      rng: 0.29,
+      rate: 0.6,
+      dmg: 3.5,
+      splash: 0.1
+    }),
+    frost: Object.freeze({
+      name: 'Null frost',
+      note: 'slows bugs down',
+      cost: 55,
+      col: '#8fb8ff',
+      rng: 0.22,
+      rate: 1.1,
+      dmg: 0.5,
+      slow: 0.5
+    })
+  });
+
+  var PATH = Object.freeze([
+    Object.freeze([0.14, -0.08]),
+    Object.freeze([0.14, 0.2]),
+    Object.freeze([0.86, 0.2]),
+    Object.freeze([0.86, 0.46]),
+    Object.freeze([0.14, 0.46]),
+    Object.freeze([0.14, 0.72]),
+    Object.freeze([0.86, 0.72]),
+    Object.freeze([0.86, 0.9]),
+    Object.freeze([0.5, 0.9])
+  ]);
+
+  var SLOTS = Object.freeze([
+    Object.freeze([0.38, 0.08]),
+    Object.freeze([0.64, 0.08]),
+    Object.freeze([0.32, 0.33]),
+    Object.freeze([0.5, 0.33]),
+    Object.freeze([0.68, 0.33]),
+    Object.freeze([0.32, 0.59]),
+    Object.freeze([0.5, 0.59]),
+    Object.freeze([0.68, 0.59]),
+    Object.freeze([0.28, 0.85]),
+    Object.freeze([0.68, 0.81])
   ]);
 
   function rnd(n, random) {
@@ -33,41 +88,50 @@
   }
 
   function waveIndex(wave) {
-    return Math.min(Math.max(0, wave | 0), WAVE_META.length - 1);
+    return Math.min(Math.max(0, wave | 0), WAVES.length - 1);
   }
 
   function waveInfo(wave) {
-    return WAVE_META[waveIndex(wave)];
+    return WAVES[waveIndex(wave)];
   }
 
-  function makeQuestion(wave, random) {
+  // Alias matching the upload's stage() helper.
+  function stage(wave) {
+    return waveInfo(wave);
+  }
+
+  function wcfg(wave) {
+    var w = Math.max(0, wave | 0);
+    return {
+      count: 7 + w * 2,
+      gap: Math.max(0.8, 2.1 - w * 0.12),
+      trav: Math.max(13, 24 - w * 1.1),
+      hp: 3 + w * 1.7
+    };
+  }
+
+  function makeBugQuestion(wave, random) {
     var w = waveInfo(wave);
     var value;
     var kind = w.kind;
     if (kind === 'mix') {
       kind = (typeof random === 'function' ? random() : Math.random()) < 0.5 ? 'dec' : 'bin';
-    }
-    if (w.min != null) {
-      value = w.min + rnd(w.max - w.min, random);
+      value = rnd(256, random);
+    } else if (w.d === 2 && kind === 'dec') {
+      value = 16 + rnd(240, random);
+    } else if (w.d === 2) {
+      value = rnd(256, random);
     } else {
-      value = rnd(w.max, random);
+      value = rnd(16, random);
     }
     return { v: value, kind: kind, ans: hx(value, w.d), d: w.d };
   }
 
-  function meteorLabel(question) {
-    var bits = question.v.toString(2).padStart(question.d * 4, '0');
+  function bugLabel(question) {
+    var d = question.d || 1;
+    var bits = Number(question.v).toString(2).padStart(d * 4, '0');
     if (question.kind === 'dec') return String(question.v);
-    return question.d === 2 ? bits.slice(0, 4) + ' ' + bits.slice(4) : bits;
-  }
-
-  function cfg(wave) {
-    var w = waveIndex(wave);
-    return {
-      fall: Math.max(4.2, 11 - w * 1.25),
-      gap: Math.max(0.85, 2.5 - w * 0.28),
-      max: Math.min(6, 3 + w)
-    };
+    return d === 2 ? bits.slice(0, 4) + ' ' + bits.slice(4) : bits;
   }
 
   function scoreGain(digits, combo, wave) {
@@ -77,9 +141,46 @@
     return Math.round(10 * d * (1 + Math.min(c, 20) * 0.1) * (1 + w * 0.25));
   }
 
-  // Returns candidates among live meteors whose answer starts with typed.
-  function candidates(meteors, typed) {
-    var live = (meteors || []).filter(function (m) {
+  function goldZap(combo) {
+    var c = typeof combo === 'number' ? combo : 0;
+    return 8 + Math.floor(c / 3) * 2;
+  }
+
+  function goldWaveClear(wave) {
+    return 20 + (wave | 0) * 5;
+  }
+
+  function goldEarly(breakT) {
+    return Math.ceil(Math.max(0, breakT)) * 2;
+  }
+
+  function upgradeCost(type, level) {
+    var T = TYPES[type];
+    if (!T) return 0;
+    return Math.round(T.cost * 0.75 * (level | 0));
+  }
+
+  function sellRefund(inv) {
+    return Math.round((inv || 0) * 0.6);
+  }
+
+  // Level-scaled tower stats. Pass board unit U to scale range/splash in px.
+  function tstat(tower, U) {
+    var T = TYPES[tower.type];
+    var l = (tower.lv || 1) - 1;
+    var u = typeof U === 'number' ? U : 1;
+    return {
+      dmg: T.dmg * (1 + 0.7 * l),
+      rng: T.rng * (1 + 0.12 * l) * u,
+      rate: T.rate * (1 + 0.15 * l),
+      slow: T.slow ? T.slow - 0.1 * l : 0,
+      splash: T.splash ? T.splash * u : 0
+    };
+  }
+
+  // Live bugs whose answer starts with the typed prefix.
+  function candidates(bugs, typed) {
+    var live = (bugs || []).filter(function (m) {
       return m && !m.dead;
     });
     if (!typed) return live;
@@ -88,53 +189,49 @@
     });
   }
 
-  // Pick the lowest matching meteor for a completed typed answer.
-  function pickTarget(meteors, typed) {
-    return candidates(meteors, typed)
+  // Furthest along the path (highest progress `s`) among exact matches.
+  function pickTarget(bugs, typed) {
+    return candidates(bugs, typed)
       .filter(function (m) {
         return m.ans === typed;
       })
       .sort(function (a, b) {
-        return b.y - a.y;
+        return b.s - a.s;
       })[0] || null;
   }
 
   function createState(startWave) {
+    var w = Math.max(0, Math.min(WAVES.length - 1, startWave | 0));
     return {
-      wave: Math.max(0, Math.min(WAVE_META.length - 1, startWave | 0)),
+      wave: w,
       score: 0,
       combo: 0,
       maxCombo: 0,
-      shields: 3,
+      lives: 10,
+      gold: 100 + w * 60,
       typed: '',
-      met: [],
+      en: [],
+      towers: {},
+      shots: [],
+      beams: [],
       parts: [],
-      lasers: [],
       floats: [],
-      kills: 0,
-      spawnT: 0.6,
-      hits: 0,
+      phase: 'build',
+      breakT: 15,
+      toSpawn: 0,
+      spawnT: 0,
+      hexKills: 0,
+      towerKills: 0,
       wrong: 0,
       missed: [],
+      built: 0,
       shake: 0,
       flash: 0,
       aim: -Math.PI / 2,
       paused: false,
       over: false,
-      t: 0
+      lastB: 0
     };
-  }
-
-  function afterKill(state) {
-    var next = Object.assign({}, state, { kills: state.kills + 1 });
-    if (next.kills >= GOAL) {
-      next.kills = 0;
-      next.wave = next.wave + 1;
-      next.waveAdvanced = true;
-    } else {
-      next.waveAdvanced = false;
-    }
-    return next;
   }
 
   function accuracy(hits, wrong) {
@@ -162,20 +259,28 @@
 
   return {
     HEX: HEX,
-    GOAL: GOAL,
     BEST_KEY: BEST_KEY,
-    WAVE_META: WAVE_META,
+    WAVES: WAVES,
+    TYPES: TYPES,
+    PATH: PATH,
+    SLOTS: SLOTS,
     hx: hx,
     waveIndex: waveIndex,
     waveInfo: waveInfo,
-    makeQuestion: makeQuestion,
-    meteorLabel: meteorLabel,
-    cfg: cfg,
+    stage: stage,
+    wcfg: wcfg,
+    makeBugQuestion: makeBugQuestion,
+    bugLabel: bugLabel,
     scoreGain: scoreGain,
+    goldZap: goldZap,
+    goldWaveClear: goldWaveClear,
+    goldEarly: goldEarly,
+    upgradeCost: upgradeCost,
+    sellRefund: sellRefund,
+    tstat: tstat,
     candidates: candidates,
     pickTarget: pickTarget,
     createState: createState,
-    afterKill: afterKill,
     accuracy: accuracy,
     readBest: readBest,
     writeBest: writeBest
