@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hex Defender — Build 34 · Gamify</title>
-  <meta name="description" content="Bugs march a winding path to your hex core. Build Bit, Byte, and Null hex-chip nodes, then type hex to vaporise them.">
+  <meta name="description" content="Bugs march a winding path to your hex core. Build Bit, Byte, and Null nodes to slow them, then type hex to vaporise them.">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="Gamify">
@@ -34,7 +34,7 @@
           <button type="button" class="hd-ic" id="muteBtn" aria-label="Sound">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" id="muteIc" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
           </button>
-          <div class="hd-build" id="hdBuild" title="Asset build stamp">build 34 · hex chips</div>
+          <div class="hd-build" id="hdBuild" title="Asset build stamp">build 36 · slow-only towers</div>
           <div class="hd-st">
             <div><span>wave</span><b id="wave">1</b></div>
             <div><span>core</span><b id="lives">10</b></div>
@@ -59,8 +59,8 @@
         <h2>How Hex Defender works</h2>
         <ul>
           <li>Bugs march a winding path toward the hex core. Ten leaks and the core falls.</li>
-          <li><b>Bit node</b> (40g) fires fast at one target. <b>Byte node</b> (70g) hits a splash. <b>Null node</b> (55g) slows bugs.</li>
-          <li>Type each bug’s number in hex on the keypad (or keyboard) to zap it for score and gold. Towers chip away on their own.</li>
+          <li><b>Bit node</b> (40g) slows one bug fast. <b>Byte node</b> (70g) splash-slows a group. <b>Null node</b> (55g) applies the strongest single slow.</li>
+          <li>Type each bug’s number in hex on the keypad (or keyboard) to zap it — towers only buy you time; zaps are the only kill.</li>
           <li>Build during the break, then send the wave early for a gold bonus. Upgrade towers up to level 3.</li>
         </ul>
       </section>
@@ -74,7 +74,7 @@
 
   <div class="hd-ov on" id="ov"><div class="hd-card" id="card"></div></div>
   <noscript>This game needs JavaScript.</noscript>
-  <script src="../js/hex-defender-logic.js?v=35"></script>
-  <script src="../js/hex-defender-game.js?v=35"></script>
+  <script src="../js/hex-defender-logic.js?v=36"></script>
+  <script src="../js/hex-defender-game.js?v=36"></script>
 </body>
 </html>

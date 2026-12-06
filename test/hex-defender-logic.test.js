@@ -85,14 +85,23 @@ test('scoreGain and gold bonuses', () => {
   assert.equal(L.goldEarly(4.2), 10);
 });
 
-test('tstat scales with tower level', () => {
+test('tstat scales with tower level; towers only slow', () => {
   const base = L.tstat({ type: 'bit', lv: 1 }, 100);
   const up = L.tstat({ type: 'bit', lv: 3 }, 100);
-  assert.ok(up.dmg > base.dmg);
+  assert.equal(base.dmg, undefined);
   assert.ok(up.rng > base.rng);
   assert.ok(up.rate > base.rate);
+  assert.ok(up.slow < base.slow);
+  assert.ok(base.slow > 0);
   const frost = L.tstat({ type: 'frost', lv: 1 }, 1);
+  const byte = L.tstat({ type: 'byte', lv: 1 }, 100);
   assert.ok(frost.slow > 0);
+  assert.ok(frost.slow < base.slow);
+  assert.ok(byte.splash > 0);
+  assert.ok(byte.slow > 0);
+  assert.equal(L.TYPES.bit.dmg, undefined);
+  assert.equal(L.TYPES.byte.dmg, undefined);
+  assert.equal(L.TYPES.frost.dmg, undefined);
   assert.equal(L.upgradeCost('byte', 1), Math.round(70 * 0.75));
   assert.equal(L.sellRefund(100), 60);
 });
