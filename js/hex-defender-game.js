@@ -264,89 +264,80 @@
     cx.shadowOffsetY = on ? 4 * DPR : 0;
   }
 
-  // Abstract colored hex chips — same language as the core, clearly not turrets.
+  // Opaque type-colored hex chips with big glyphs — not gun turrets.
   function drawTower(x, y, r, tw, T, t) {
     var lv = tw.lv || 1;
     var a = tw.ang != null ? tw.ang : -Math.PI / 2;
     var k = tw.kick || 0;
     var pulse = 0.5 + 0.5 * Math.sin(t * 3 + x * 0.1);
     var tip =
-      tw.type === 'byte' ? r * 1.45 : tw.type === 'frost' ? r * 1.15 : r * 1.3;
+      tw.type === 'byte' ? r * 1.55 : tw.type === 'frost' ? r * 1.25 : r * 1.4;
     var tipKick = tip * (1 - k * 0.14);
     var i;
     var mark =
       tw.type === 'bit' ? '1' : tw.type === 'byte' ? '8' : 'N';
+    var R = r * 1.12;
 
     cx.save();
-    // Pad under the chip
-    octo(x, y + 2, r * 1.08);
-    cx.fillStyle = '#00000066';
+    // Drop shadow
+    hexPath(cx, x, y + 3, R);
+    cx.fillStyle = '#00000088';
     cx.fill();
-    octo(x, y, r * 1.02);
-    cx.fillStyle = '#130d20';
-    cx.fill();
-    cx.strokeStyle = '#07040d';
-    cx.lineWidth = 1.4;
-    cx.stroke();
 
-    // Solid type-colored hex fill (loud on purpose so the swap from turrets reads)
-    hexPath(cx, x, y, r * 0.82);
-    var chip = cx.createRadialGradient(x - r * 0.2, y - r * 0.25, 1, x, y, r * 0.85);
-    chip.addColorStop(0, T.col);
-    chip.addColorStop(0.55, T.col + 'cc');
-    chip.addColorStop(1, '#0b0714');
-    cx.fillStyle = chip;
-    cx.fill();
-    cx.strokeStyle = '#f3eefc';
-    cx.lineWidth = lv >= 3 ? 2.2 : 1.5;
-    cx.shadowColor = T.col;
-    cx.shadowBlur = (10 + pulse * 10) * DPR;
-    cx.stroke();
-    cx.shadowBlur = 0;
-
-    // Inner dark plate + glyph
-    hexPath(cx, x, y, r * 0.48);
-    cx.fillStyle = '#0b0714ee';
-    cx.fill();
-    cx.strokeStyle = T.col;
-    cx.lineWidth = 1.4;
-    cx.stroke();
-
+    // Full solid chip — saturated type color edge-to-edge
+    hexPath(cx, x, y, R);
     cx.fillStyle = T.col;
-    cx.font = '700 ' + Math.round(r * 0.55) + 'px "Chakra Petch",sans-serif';
+    cx.shadowColor = T.col;
+    cx.shadowBlur = (14 + pulse * 12) * DPR;
+    cx.fill();
+    cx.shadowBlur = 0;
+    cx.strokeStyle = '#ffffff';
+    cx.lineWidth = lv >= 3 ? 3 : 2.4;
+    cx.stroke();
+
+    // Dark inset plate so the glyph pops
+    hexPath(cx, x, y, R * 0.58);
+    cx.fillStyle = '#0b0714';
+    cx.fill();
+    cx.strokeStyle = '#ffffffcc';
+    cx.lineWidth = 1.6;
+    cx.stroke();
+
+    cx.fillStyle = '#ffffff';
+    cx.font = '800 ' + Math.round(R * 0.72) + 'px "Chakra Petch",sans-serif';
     cx.textAlign = 'center';
     cx.textBaseline = 'middle';
     cx.shadowColor = T.col;
-    cx.shadowBlur = 6 * DPR;
+    cx.shadowBlur = 10 * DPR;
     cx.fillText(mark, x, y + 1);
     cx.shadowBlur = 0;
 
     for (i = 1; i < lv; i += 1) {
       cx.beginPath();
-      cx.arc(x, y, r * (0.55 + i * 0.1), 0, 6.3);
-      cx.strokeStyle = T.col + '88';
-      cx.lineWidth = 1.3;
+      cx.arc(x, y, R * (0.62 + i * 0.12), 0, 6.3);
+      cx.strokeStyle = '#ffffffaa';
+      cx.lineWidth = 1.6;
       cx.stroke();
     }
 
-    // Aim indicator only (no barrel mesh)
+    // Aim tick only (no barrel mesh)
     cx.save();
     cx.translate(x, y);
     cx.rotate(a);
     cx.lineCap = 'round';
-    cx.strokeStyle = '#f3eefc';
-    cx.lineWidth = tw.type === 'byte' ? 3.2 : 2.2;
+    cx.strokeStyle = '#ffffff';
+    cx.lineWidth = tw.type === 'byte' ? 3.6 : 2.6;
     cx.shadowColor = T.col;
-    cx.shadowBlur = 8 * DPR;
+    cx.shadowBlur = 10 * DPR;
     cx.beginPath();
-    cx.moveTo(r * 0.5, 0);
+    cx.moveTo(R * 0.55, 0);
     cx.lineTo(tipKick, 0);
     cx.stroke();
     if (tw.type === 'byte') {
       cx.beginPath();
-      cx.arc(0, 0, r * 0.7, -0.85, 0.85);
-      cx.strokeStyle = T.col;
-      cx.lineWidth = 2;
+      cx.arc(0, 0, R * 0.72, -0.85, 0.85);
+      cx.strokeStyle = '#ffffff';
+      cx.lineWidth = 2.2;
       cx.stroke();
     } else if (tw.type === 'frost') {
       cx.beginPath();
@@ -380,11 +371,11 @@
     cx.restore();
 
     for (i = 0; i < lv; i += 1) {
-      cx.fillStyle = T.col;
+      cx.fillStyle = '#ffffff';
       cx.shadowColor = T.col;
-      cx.shadowBlur = 4 * DPR;
+      cx.shadowBlur = 5 * DPR;
       cx.beginPath();
-      cx.arc(x - (lv - 1) * 5 + i * 10, y + r * 1.08 + 5, 2.6, 0, 6.3);
+      cx.arc(x - (lv - 1) * 5 + i * 10, y + R * 1.05 + 6, 3, 0, 6.3);
       cx.fill();
     }
     cx.shadowBlur = 0;
