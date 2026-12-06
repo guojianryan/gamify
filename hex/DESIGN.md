@@ -20,11 +20,13 @@ Spawn count, gap, travel time, and HP ramp with the wave index via `wcfg`. Key h
 
 ## Towers
 
+Abstract circuit nodes (same hex/octagon language as the core and ⊕ slots), not detailed turrets.
+
 | Type | Cost | Role |
 |------|------|------|
-| Bit blaster | 40g | Fast single-target |
-| Byte cannon | 70g | Slow splash |
-| Null frost | 55g | Slows bugs |
+| Bit node | 40g | Fast single-target |
+| Byte node | 70g | Slow splash |
+| Null node | 55g | Slows bugs |
 
 Upgrade up to level 3 (damage, range, rate). Sell refunds 60% of invested gold.
 
