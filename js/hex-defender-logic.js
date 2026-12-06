@@ -101,9 +101,13 @@
 
   function wcfg(wave) {
     var w = Math.max(0, wave | 0);
+    // Two-digit answers need a wider spawn gap — wave 3+ felt brutal otherwise.
+    var digits = waveInfo(w).d;
+    var base = digits >= 2 ? 2.55 : 2.1;
+    var floor = digits >= 2 ? 1.9 : 1.35;
     return {
       count: 7 + w * 2,
-      gap: Math.max(0.8, 2.1 - w * 0.12),
+      gap: Math.max(floor, base - w * 0.08),
       trav: Math.max(13, 24 - w * 1.1),
       hp: 3 + w * 1.7
     };

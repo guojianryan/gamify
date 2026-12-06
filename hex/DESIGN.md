@@ -16,7 +16,7 @@ Tower-defence hex drill. Bugs march a winding data path toward your hex core. Bu
 4. 8-bit binary → 2 hex digits
 5. Mixed labels, tougher bugs (tanks / runners)
 
-Spawn count, gap, travel time, and HP ramp with the wave index via `wcfg`. Key helpers (decimal or binary tips under each key) stay on for the first two waves unless turned off in pause.
+Spawn count, gap, travel time, and HP ramp with the wave index via `wcfg`. Two-digit waves (3+) keep a wider spawn gap so typing has room to breathe. Key helpers (decimal or binary tips under each key) stay on for the first two waves unless turned off in pause.
 
 ## Towers
 
