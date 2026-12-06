@@ -4060,6 +4060,231 @@ body[data-game="logic-heist"] .tips h2 {
   }
 }
 
+/* ——— Large screens: Bit Merge, Hex Defender, Logic Heist ——— */
+
+@media (min-width: 900px) {
+  body[data-game="bit-merge"] .shell {
+    max-width: 1040px;
+    margin-top: 28px;
+  }
+
+  body[data-game="bit-merge"] .bm-wrap {
+    max-width: 980px;
+    padding: 22px 28px 18px;
+    display: grid;
+    grid-template-columns: minmax(280px, 0.95fr) minmax(320px, 1.15fr);
+    column-gap: 28px;
+    row-gap: 12px;
+    align-items: start;
+  }
+
+  .bm-hd {
+    grid-column: 1 / -1;
+  }
+
+  .bm-ticket {
+    grid-column: 1;
+    margin-top: 0;
+  }
+
+  .bm-bar,
+  .bm-eq {
+    grid-column: 1;
+  }
+
+  .bm-board {
+    grid-column: 2;
+    grid-row: 2 / 5;
+    max-width: none;
+    margin: 0;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .bm-ctl {
+    grid-column: 1 / -1;
+    max-width: 560px;
+  }
+
+  .bm-tip {
+    grid-column: 1 / -1;
+  }
+
+  .bm-ticket .order {
+    font-size: clamp(52px, 5.5vw, 76px);
+  }
+
+  .bm-ticket .order.bin {
+    font-size: clamp(34px, 3.6vw, 52px);
+  }
+
+  .bm-board .tile .v {
+    font-size: clamp(34px, 3.8vw, 54px);
+  }
+
+  .bm-board .tile .b {
+    font-size: clamp(11px, 1.3vw, 15px);
+  }
+
+  .bm-board .tile .d i {
+    width: 7px;
+    height: 4px;
+  }
+
+  .bm-ctl button {
+    min-height: 52px;
+    font-size: 18px;
+  }
+
+  .bm-stats b {
+    font-size: 22px;
+  }
+
+  .bm-lv b {
+    font-size: 28px;
+  }
+
+  .bm-card {
+    width: min(480px, 100%);
+  }
+
+  body[data-game="hex-defender"] .hd-shell {
+    max-width: 1120px;
+    margin-top: 28px;
+  }
+
+  .hd-app {
+    min-height: min(86vh, 920px);
+    padding: 0 18px 18px;
+    gap: 10px;
+  }
+
+  .hd-field {
+    min-height: 420px;
+  }
+
+  .hd-st b {
+    font-size: 22px;
+  }
+
+  .hd-k {
+    height: clamp(56px, 7vh, 72px);
+  }
+
+  .hd-k b {
+    font-size: clamp(22px, 2.2vw, 30px);
+  }
+
+  .hd-k small {
+    font-size: 11px;
+  }
+
+  .hd-slot {
+    width: 52px;
+    height: 52px;
+    font-size: 30px;
+  }
+
+  .hd-card {
+    width: min(480px, 100%);
+  }
+
+  .hd-banner b {
+    font-size: clamp(40px, 5vw, 64px);
+  }
+
+  body[data-game="logic-heist"] .lh-shell {
+    max-width: 1120px;
+    margin-top: 28px;
+  }
+
+  .lh-wrap {
+    max-width: 1060px;
+    padding: 18px 22px 14px;
+  }
+
+  .lh-hd h1 {
+    font-size: 28px;
+  }
+
+  .lh-story {
+    font-size: 16px;
+  }
+
+  .lh-ctl button,
+  .lh-ov button {
+    min-height: 50px;
+    font-size: 17px;
+  }
+}
+
+@media (min-width: 1020px) {
+  .hd-app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(270px, 340px);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    align-items: stretch;
+    column-gap: 16px;
+    row-gap: 8px;
+  }
+
+  .hd-hud {
+    grid-column: 1 / -1;
+  }
+
+  .hd-field {
+    grid-column: 1;
+    grid-row: 2 / 4;
+    min-height: 560px;
+  }
+
+  .hd-typed {
+    grid-column: 2;
+    grid-row: 2;
+    padding: 4px 0 8px;
+    align-self: start;
+  }
+
+  .hd-keys {
+    grid-column: 2;
+    grid-row: 3;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    align-self: end;
+  }
+
+  .hd-k {
+    height: 68px;
+  }
+
+  .lh-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr);
+    column-gap: 18px;
+    row-gap: 12px;
+    align-items: start;
+  }
+
+  .lh-hd,
+  .lh-story,
+  .lh-ctl {
+    grid-column: 1 / -1;
+  }
+
+  .lh-board {
+    grid-column: 1;
+    margin-top: 0;
+    min-height: 320px;
+  }
+
+  .lh-panel {
+    grid-column: 2;
+    margin-top: 0;
+    position: sticky;
+    top: 16px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lh-board .flow,
   .lh-board .alarm.on path,
