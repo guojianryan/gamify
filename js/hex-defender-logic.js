@@ -23,7 +23,7 @@
 
   var TYPES = Object.freeze({
     bit: Object.freeze({
-      name: 'Bit blaster',
+      name: 'Bit node',
       note: 'fast, single target',
       cost: 40,
       col: '#5ef2c2',
@@ -32,7 +32,7 @@
       dmg: 1
     }),
     byte: Object.freeze({
-      name: 'Byte cannon',
+      name: 'Byte node',
       note: 'slow, splash damage',
       cost: 70,
       col: '#ffd166',
@@ -42,7 +42,7 @@
       splash: 0.1
     }),
     frost: Object.freeze({
-      name: 'Null frost',
+      name: 'Null node',
       note: 'slows bugs down',
       cost: 55,
       col: '#8fb8ff',

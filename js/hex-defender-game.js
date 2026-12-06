@@ -264,222 +264,156 @@
     cx.shadowOffsetY = on ? 4 * DPR : 0;
   }
 
+  // Abstract circuit nodes — same language as the hex core / empty ⊕ slots.
   function drawTower(x, y, r, tw, T, t) {
-    var lv = tw.lv;
+    var lv = tw.lv || 1;
     var a = tw.ang != null ? tw.ang : -Math.PI / 2;
     var k = tw.kick || 0;
     var pulse = 0.5 + 0.5 * Math.sin(t * 3 + x * 0.1);
+    var tip =
+      tw.type === 'byte' ? r * 1.35 : tw.type === 'frost' ? r * 1.05 : r * 1.2;
+    var tipKick = tip * (1 - k * 0.12);
+    var i;
+
     cx.save();
-    shade(1);
-    octo(x, y, r * 1.1);
-    cx.fillStyle = metal(x - r, y - r, x + r, y + r, ['#7b6ca0', '#2e2446', '#140e22']);
+    // Soft pad matching empty slots
+    octo(x, y + 2, r * 1.05);
+    cx.fillStyle = '#00000055';
     cx.fill();
-    shade(0);
+    octo(x, y, r);
+    cx.fillStyle = metal(x - r, y - r, x + r, y + r, ['#2a2040', '#130d20']);
+    cx.fill();
     cx.strokeStyle = '#07040d';
     cx.lineWidth = 1.5;
     cx.stroke();
-    octo(x, y, r * 0.9);
-    cx.fillStyle = metal(x - r, y - r, x + r, y + r, ['#0f0a1a', '#2b2244']);
+
+    // Core chip (hex like the goal node)
+    hexPath(cx, x, y, r * 0.72);
+    var chip = cx.createRadialGradient(x, y - r * 0.28, 1, x, y, r * 0.72);
+    chip.addColorStop(0, '#3a2d5c');
+    chip.addColorStop(1, '#140e22');
+    cx.fillStyle = chip;
     cx.fill();
-    var i;
-    for (i = 0; i < 8; i += 1) {
-      var q = Math.PI / 8 + i * Math.PI / 4;
-      cx.fillStyle = '#b4a8d6';
-      cx.beginPath();
-      cx.arc(x + Math.cos(q) * r * 0.99, y + Math.sin(q) * r * 0.99, 1.3, 0, 6.3);
-      cx.fill();
-    }
-    cx.beginPath();
-    cx.arc(x, y, r * 0.74, 0, 6.3);
-    cx.strokeStyle = T.col + (lv >= 3 ? 'dd' : '40');
-    cx.lineWidth = lv >= 3 ? 2.5 : 1.5;
-    if (lv >= 3) {
-      cx.shadowColor = T.col;
-      cx.shadowBlur = (8 + pulse * 8) * DPR;
-    }
+    cx.strokeStyle = T.col;
+    cx.lineWidth = lv >= 3 ? 2.4 : 1.6;
+    cx.shadowColor = T.col;
+    cx.shadowBlur = (lv >= 3 ? 10 + pulse * 8 : 5 + pulse * 4) * DPR;
     cx.stroke();
     cx.shadowBlur = 0;
 
+    // Nested rings for upgrades
+    for (i = 1; i < lv; i += 1) {
+      cx.beginPath();
+      cx.arc(x, y, r * (0.42 + i * 0.08), 0, 6.3);
+      cx.strokeStyle = T.col + (i === lv - 1 ? '99' : '44');
+      cx.lineWidth = 1.2;
+      cx.stroke();
+    }
+
+    // Aim wedge + type glyph
+    cx.save();
     cx.translate(x, y);
     cx.rotate(a);
-    var lx = (-0.6 * Math.cos(a) - 0.8 * Math.sin(a)) * r;
-    var ly = (0.6 * Math.sin(a) - 0.8 * Math.cos(a)) * r;
-    var tip = r * 1.3;
-    var ty = 0;
+    cx.lineCap = 'round';
+    cx.lineJoin = 'round';
 
     if (tw.type === 'bit') {
-      var rk = k * r * 0.28;
-      [-1, 1].forEach(function (s) {
-        var kk = tw.alt === s ? rk : 0;
-        var by = s * r * 0.17;
-        cx.fillStyle = metal(0, by - r * 0.07, 0, by + r * 0.07, ['#191428', '#e2dcf2', '#3b3356', '#191428']);
-        cx.fillRect(r * 0.1 - kk, by - r * 0.065, r * 1.15, r * 0.13);
-        cx.fillStyle = '#120e1e';
-        cx.fillRect(r * 0.85 - kk, by - r * 0.08, r * 0.06, r * 0.16);
-        cx.fillStyle = T.col;
-        cx.fillRect(r * 1.2 - kk, by - r * 0.065, r * 0.08, r * 0.13);
-      });
-      cx.fillStyle = metal(0, -r * 0.3, 0, r * 0.3, ['#2c2542', '#6d6290', '#2c2542']);
-      cx.fillRect(r * 0.45, -r * 0.3, r * 0.16, r * 0.6);
+      // Thin forward chevron — single target
+      cx.strokeStyle = T.col;
+      cx.lineWidth = 2.2;
+      cx.shadowColor = T.col;
+      cx.shadowBlur = (4 + pulse * 5) * DPR;
+      cx.beginPath();
+      cx.moveTo(r * 0.12, 0);
+      cx.lineTo(tipKick, 0);
+      cx.stroke();
+      cx.beginPath();
+      cx.moveTo(tipKick - r * 0.18, -r * 0.14);
+      cx.lineTo(tipKick, 0);
+      cx.lineTo(tipKick - r * 0.18, r * 0.14);
+      cx.stroke();
+      cx.shadowBlur = 0;
+      cx.fillStyle = T.col;
+      cx.beginPath();
+      cx.arc(0, 0, r * 0.12, 0, 6.3);
+      cx.fill();
+    } else if (tw.type === 'byte') {
+      // Wide arc + bold tip — splash
+      cx.strokeStyle = T.col + 'aa';
+      cx.lineWidth = 2;
+      cx.beginPath();
+      cx.arc(0, 0, r * 0.5, -0.9, 0.9);
+      cx.stroke();
       if (lv >= 2) {
-        cx.fillStyle = metal(0, -r * 0.55, 0, -r * 0.4, ['#5b5080', '#2a2340']);
-        cx.fillRect(-r * 0.5, -r * 0.52, r * 0.75, r * 0.12);
-        cx.fillRect(-r * 0.5, r * 0.4, r * 0.75, r * 0.12);
-        cx.fillStyle = T.col;
-        cx.fillRect(-r * 0.5, -r * 0.52, r * 0.75, 1.5);
-        cx.fillRect(-r * 0.5, r * 0.62, r * 0.75, -1.5);
+        cx.beginPath();
+        cx.arc(0, 0, r * 0.62, -1.05, 1.05);
+        cx.stroke();
       }
-      shade(1);
-      cx.beginPath();
-      if (cx.roundRect) cx.roundRect(-r * 0.58, -r * 0.42, r * 1.02, r * 0.84, r * 0.2);
-      else cx.rect(-r * 0.58, -r * 0.42, r * 1.02, r * 0.84);
-      cx.fillStyle = sphere(lx * 0.45, ly * 0.45, r * 0.85, ['#f4f0fb', '#958ab2', '#3a3256', '#1b1529']);
-      cx.fill();
-      shade(0);
-      cx.strokeStyle = '#07040d';
-      cx.lineWidth = 1.2;
-      cx.stroke();
-      cx.beginPath();
-      cx.arc(-r * 0.18, 0, r * 0.17, 0, 6.3);
-      cx.fillStyle = '#211a33';
-      cx.fill();
-      cx.strokeStyle = '#ffffff22';
-      cx.stroke();
       cx.fillStyle = T.col;
       cx.shadowColor = T.col;
-      cx.shadowBlur = (4 + pulse * 6) * DPR;
+      cx.shadowBlur = (6 + pulse * 6) * DPR;
       cx.beginPath();
-      cx.arc(r * 0.2, 0, r * 0.07, 0, 6.3);
+      cx.moveTo(r * 0.2, -r * 0.22);
+      cx.lineTo(tipKick, 0);
+      cx.lineTo(r * 0.2, r * 0.22);
+      cx.closePath();
       cx.fill();
       cx.shadowBlur = 0;
-      ty = (tw.alt || 1) * r * 0.17;
-    } else if (tw.type === 'byte') {
-      var brk = k * r * 0.4;
-      tip = r * 1.5;
-      cx.fillStyle = metal(0, -r * 0.34, 0, r * 0.34, ['#2a1e08', '#8a6a28', '#2a1e08']);
-      cx.fillRect(-r * 0.9, -r * 0.32, r * 0.45, r * 0.64);
-      cx.fillStyle = metal(0, -r * 0.17, 0, r * 0.17, ['#2a1e08', '#f8e3a0', '#a07c2a', '#3b2c10']);
-      cx.fillRect(r * 0.2 - brk, -r * 0.16, r * 1.12, r * 0.32);
-      cx.fillStyle = '#2a1e08';
-      cx.fillRect(r * 0.62 - brk, -r * 0.17, r * 0.06, r * 0.34);
-      cx.fillRect(r * 0.95 - brk, -r * 0.17, r * 0.06, r * 0.34);
-      cx.fillStyle = metal(0, -r * 0.24, 0, r * 0.24, ['#241a06', '#c9a654', '#241a06']);
-      cx.fillRect(r * 1.26 - brk, -r * 0.23, r * 0.24, r * 0.46);
-      cx.fillStyle = '#120c03';
-      cx.fillRect(r * 1.33 - brk, -r * 0.23, r * 0.04, r * 0.46);
-      cx.fillRect(r * 1.41 - brk, -r * 0.23, r * 0.04, r * 0.46);
-      if (lv >= 2) {
-        cx.beginPath();
-        cx.arc(0, 0, r * 0.7, -1.1, 1.1);
-        cx.arc(0, 0, r * 0.58, 1.1, -1.1, true);
-        cx.closePath();
-        cx.fillStyle = '#4a3712';
-        cx.fill();
-      }
-      shade(1);
-      cx.beginPath();
-      cx.arc(0, 0, r * 0.6, 0, 6.3);
-      cx.fillStyle = sphere(lx * 0.4, ly * 0.4, r * 0.6, ['#fff8e0', '#e2bb5c', '#7a5a18', '#2a1e08']);
+      hexPath(cx, 0, 0, r * 0.2);
+      cx.fillStyle = '#0b0714';
       cx.fill();
-      shade(0);
-      cx.strokeStyle = '#1a1204';
+      cx.strokeStyle = T.col;
       cx.lineWidth = 1.2;
       cx.stroke();
-      cx.beginPath();
-      cx.arc(0, 0, r * 0.38, 0, 6.3);
-      cx.strokeStyle = '#00000040';
-      cx.stroke();
-      for (i = 0; i < 4; i += 1) {
-        var qq = i * Math.PI / 2 + 0.78;
-        cx.fillStyle = '#3b2c10';
-        cx.beginPath();
-        cx.arc(Math.cos(qq) * r * 0.49, Math.sin(qq) * r * 0.49, 1.6, 0, 6.3);
-        cx.fill();
-      }
-      cx.beginPath();
-      cx.arc(-r * 0.12, 0, r * 0.15, 0, 6.3);
-      cx.fillStyle = '#3b2c10';
-      cx.fill();
     } else {
-      tip = r * 1.05;
-      [2.2, -2.2, Math.PI].forEach(function (q) {
-        var px = Math.cos(q) * r * 0.55;
-        var py = Math.sin(q) * r * 0.55;
-        cx.save();
-        cx.translate(px, py);
-        cx.beginPath();
-        cx.arc(0, 0, r * 0.17, 0, 6.3);
-        cx.fillStyle = sphere(lx * 0.15, ly * 0.15, r * 0.17, ['#ffffff', '#9cc0ff', '#2b3f7a']);
-        cx.fill();
-        cx.restore();
-      });
-      [-1, 1].forEach(function (s) {
-        cx.beginPath();
-        cx.moveTo(r * 0.15, s * r * 0.24);
-        cx.lineTo(r * 1.0, s * r * 0.13);
-        cx.strokeStyle = metal(0, s * r * 0.3, 0, s * r * 0.1, ['#20283f', '#c8d4ee', '#20283f']);
-        cx.lineWidth = r * 0.1;
-        cx.lineCap = 'round';
-        cx.stroke();
-        cx.fillStyle = T.col;
-        cx.shadowColor = T.col;
-        cx.shadowBlur = 8 * DPR;
-        cx.beginPath();
-        cx.arc(r * 1.0, s * r * 0.13, r * 0.06, 0, 6.3);
-        cx.fill();
-        cx.shadowBlur = 0;
-      });
-      shade(1);
-      cx.beginPath();
-      cx.arc(0, 0, r * 0.5, 0, 6.3);
-      cx.fillStyle = sphere(lx * 0.4, ly * 0.4, r * 0.5, ['#eef3ff', '#7b8cb8', '#26304e', '#121828']);
-      cx.fill();
-      shade(0);
-      for (i = 1; i <= (lv >= 2 ? 3 : 2); i += 1) {
-        cx.beginPath();
-        cx.arc(0, 0, r * (0.5 - i * 0.08), 0, 6.3);
-        cx.strokeStyle = '#0b0f1e88';
-        cx.lineWidth = 1;
-        cx.stroke();
-      }
+      // Rotating thin hex + soft beam — frost / slow
       cx.save();
-      cx.rotate(t * 0.8);
+      cx.rotate(t * 0.9);
+      hexPath(cx, 0, 0, r * 0.34);
+      cx.strokeStyle = T.col;
+      cx.lineWidth = 1.5;
       cx.shadowColor = T.col;
-      cx.shadowBlur = (10 + pulse * 10) * DPR;
-      cx.beginPath();
-      for (i = 0; i < 6; i += 1) {
-        var fq = i * Math.PI / 3;
-        var rr = i % 2 ? r * 0.18 : r * 0.3;
-        cx[i ? 'lineTo' : 'moveTo'](Math.cos(fq) * rr, Math.sin(fq) * rr);
-      }
-      cx.closePath();
-      cx.fillStyle = sphere(-r * 0.08, -r * 0.08, r * 0.3, ['#ffffff', '#c4dbff', '#5a7fe6']);
-      cx.fill();
-      cx.restore();
+      cx.shadowBlur = (8 + pulse * 10) * DPR;
+      cx.stroke();
+      hexPath(cx, 0, 0, r * 0.18);
+      cx.stroke();
       cx.shadowBlur = 0;
+      cx.restore();
+      cx.strokeStyle = T.col + 'cc';
+      cx.lineWidth = 2;
+      cx.beginPath();
+      cx.moveTo(r * 0.28, 0);
+      cx.lineTo(tipKick, 0);
+      cx.stroke();
+      cx.fillStyle = T.col;
+      cx.beginPath();
+      cx.arc(tipKick, 0, r * 0.07, 0, 6.3);
+      cx.fill();
     }
 
     if (tw.flash > 0) {
       cx.globalCompositeOperation = 'lighter';
       var f = tw.flash / 0.07;
-      var fr = r * (tw.type === 'byte' ? 0.75 : 0.5) * (0.6 + f * 0.6);
-      var g = cx.createRadialGradient(tip, ty, 0, tip, ty, fr);
+      var fr = r * (tw.type === 'byte' ? 0.7 : 0.45) * (0.55 + f * 0.6);
+      var g = cx.createRadialGradient(tipKick, 0, 0, tipKick, 0, fr);
       g.addColorStop(0, 'rgba(255,255,255,' + f + ')');
       g.addColorStop(0.4, T.col + 'cc');
       g.addColorStop(1, T.col + '00');
       cx.fillStyle = g;
       cx.beginPath();
-      cx.arc(tip, ty, fr, 0, 6.3);
+      cx.arc(tipKick, 0, fr, 0, 6.3);
       cx.fill();
       cx.globalCompositeOperation = 'source-over';
     }
     cx.restore();
+    cx.restore();
+
     for (i = 0; i < lv; i += 1) {
       cx.fillStyle = T.col;
       cx.shadowColor = T.col;
       cx.shadowBlur = 4 * DPR;
       cx.beginPath();
-      cx.arc(x - (lv - 1) * 5 + i * 10, y + r * 1.1 + 6, 2.6, 0, 6.3);
+      cx.arc(x - (lv - 1) * 5 + i * 10, y + r * 1.05 + 5, 2.4, 0, 6.3);
       cx.fill();
     }
     cx.shadowBlur = 0;
@@ -826,12 +760,10 @@
     var ca = Math.cos(t.ang);
     var sa = Math.sin(t.ang);
     if (t.type === 'bit') {
-      t.alt = -(t.alt || 1);
-      var o = t.alt * r * 0.17;
       st.shots.push({
         k: 'bit',
-        x: x + ca * r * 1.3 - sa * o,
-        y: y + sa * r * 1.3 + ca * o,
+        x: x + ca * r * 1.2,
+        y: y + sa * r * 1.2,
         e: tgt,
         v: 560,
         dmg: S.dmg
@@ -840,8 +772,8 @@
     } else if (t.type === 'byte') {
       st.shots.push({
         k: 'byte',
-        x: x + ca * r * 1.5,
-        y: y + sa * r * 1.5,
+        x: x + ca * r * 1.35,
+        y: y + sa * r * 1.35,
         tx: tp[0],
         ty: tp[1],
         v: 320,
