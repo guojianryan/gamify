@@ -1,6 +1,12 @@
 # Hex Defender
 
-Arcade hex drill. Falling meteors carry a decimal or a bit string. Typing the matching hex answer fires the turret. Three shield hits end the round.
+Tower-defence hex drill. Bugs march a winding data path toward your hex core. Build Bit, Byte, and Frost towers along the slots, then type each bug’s number in hex to vaporise it. Ten leaks and the core falls.
+
+## Loop
+
+1. **Build** — place or upgrade towers on ⊕ slots. A short break timer counts down; send early for a gold bonus.
+2. **Fight** — bugs spawn with decimal or binary labels. Towers chip HP; typing the matching hex answer zaps a bug outright (more gold than a tower kill).
+3. **Clear** — when the wave is empty, collect a clear bonus, advance the wave, and return to build.
 
 ## Waves
 
@@ -8,13 +14,23 @@ Arcade hex drill. Falling meteors carry a decimal or a bit string. Typing the ma
 2. 4-bit binary → 1 hex digit
 3. Decimal → 2 hex digits (`10`–`FF`)
 4. 8-bit binary → 2 hex digits
-5. Mixed labels, faster spawn
+5. Mixed labels, tougher bugs (tanks / runners)
 
-Ten kills advance the wave. Combos multiply score. Key helpers (decimal or binary tips under each key) stay on for the first two waves unless turned off in pause.
+Spawn count, gap, travel time, and HP ramp with the wave index via `wcfg`. Key helpers (decimal or binary tips under each key) stay on for the first two waves unless turned off in pause.
+
+## Towers
+
+| Type | Cost | Role |
+|------|------|------|
+| Bit blaster | 40g | Fast single-target |
+| Byte cannon | 70g | Slow splash |
+| Null frost | 55g | Slows bugs |
+
+Upgrade up to level 3 (damage, range, rate). Sell refunds 60% of invested gold.
 
 ## Shell
 
-Same Gamify mast and footer as the other lessons. Play field, typed `0x` slots, and an 8×2 hex keypad sit under a violet-black HUD. Best score uses `localStorage` key `hexdef-best`.
+Same Gamify mast and footer as the other lessons. HUD shows wave / core lives / gold / score. The board fills the middle; typed `0x` slots and a 2×8 hex keypad sit below. Best score uses `localStorage` key `hexdef-td-best`.
 
 ## Code
 
