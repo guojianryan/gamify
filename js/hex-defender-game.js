@@ -1437,8 +1437,9 @@
   function title() {
     openOv(
       '<h1>HEX<br>DEFENDER</h1>' +
-        '<p>Number bugs are marching on your core. Build towers along the path, then type each bug\'s number in <b class="hd-mint">hex</b> to zap it instantly.</p>' +
-        '<ul><li><b>Towers</b> chip away on their own. <b>Zaps</b> kill outright and pay double gold.</li>' +
+        '<p class="hd-mint" style="margin:6px 0 0;font:700 14px Chakra Petch,sans-serif">Build v33 · colored hex chips (not turrets)</p>' +
+        '<p>Number bugs are marching on your core. Place <b class="hd-mint">Bit / Byte / Null chips</b> on ⊕ slots, then type each bug\'s number in <b class="hd-mint">hex</b> to zap it.</p>' +
+        '<ul><li><b>Chips</b> chip away on their own. <b>Zaps</b> kill outright and pay double gold.</li>' +
         '<li><b>0–9</b> then <b>A=10 B=11 C=12 D=13 E=14 F=15</b></li>' +
         '<li>4 bits make one hex digit: <b>1011 = B</b></li>' +
         '<li>Two digits count 16s then 1s: <b>B7 = 11×16 + 7 = 183</b></li>' +
