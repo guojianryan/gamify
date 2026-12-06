@@ -27,7 +27,7 @@ node --test test/bit-merge-logic.test.js
 
 ## Hex Defender
 
-Tower defence with a hex keypad. Bugs march a winding path to your hex core. Build Bit / Byte / Null nodes, then type hex to vaporise bugs.
+Tower defence with a hex keypad. Bugs march a winding path to your hex core. Build Bit / Byte / Null nodes to slow them, then type hex to vaporise bugs — towers never deal damage.
 
 - Waves grow from one hex digit to a full byte, then mix labels and tougher bugs.
 - Build during the break, send early for gold, upgrade towers up to level 3.

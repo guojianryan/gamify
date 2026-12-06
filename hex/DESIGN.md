@@ -1,11 +1,11 @@
 # Hex Defender
 
-Tower-defence hex drill. Bugs march a winding data path toward your hex core. Build Bit, Byte, and Frost towers along the slots, then type each bug’s number in hex to vaporise it. Ten leaks and the core falls.
+Tower-defence hex drill. Bugs march a winding data path toward your hex core. Build Bit, Byte, and Null towers along the slots to slow them, then type each bug’s number in hex to vaporise it. Ten leaks and the core falls.
 
 ## Loop
 
 1. **Build** — place or upgrade towers on ⊕ slots. A short break timer counts down; send early for a gold bonus.
-2. **Fight** — bugs spawn with decimal or binary labels. Towers chip HP; typing the matching hex answer zaps a bug outright (more gold than a tower kill).
+2. **Fight** — bugs spawn with decimal or binary labels. Towers only slow; typing the matching hex answer is the only kill (and the gold).
 3. **Clear** — when the wave is empty, collect a clear bonus, advance the wave, and return to build.
 
 ## Waves
@@ -24,11 +24,11 @@ Opaque type-colored hex chips with a white `1` / `8` / `N` glyph (same hex langu
 
 | Type | Cost | Role |
 |------|------|------|
-| Bit node | 40g | Fast single-target |
-| Byte node | 70g | Slow splash |
-| Null node | 55g | Slows bugs |
+| Bit node | 40g | Fast single-target slow |
+| Byte node | 70g | Splash slow on a group |
+| Null node | 55g | Strongest single slow |
 
-Upgrade up to level 3 (damage, range, rate). Sell refunds 60% of invested gold.
+Upgrade up to level 3 (stronger slow, range, rate). Sell refunds 60% of invested gold. Towers never deal damage.
 
 ## Shell
 

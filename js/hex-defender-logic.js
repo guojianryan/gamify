@@ -1,5 +1,5 @@
 // Pure rules for Hex Defender (tower defence): bugs march a winding path
-// to the hex core; Bit/Byte/Frost towers chip them; typing hex vaporises them.
+// to the hex core; Bit/Byte/Frost towers only slow them; typing hex vaporises them.
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) {
@@ -24,31 +24,30 @@
   var TYPES = Object.freeze({
     bit: Object.freeze({
       name: 'Bit node',
-      note: 'fast, single target',
+      note: 'fast single-target slow',
       cost: 40,
       col: '#5ef2c2',
       rng: 0.25,
       rate: 2.2,
-      dmg: 1
+      slow: 0.72
     }),
     byte: Object.freeze({
       name: 'Byte node',
-      note: 'slow, splash damage',
+      note: 'splash slow on a group',
       cost: 70,
       col: '#ffd166',
       rng: 0.29,
       rate: 0.6,
-      dmg: 3.5,
+      slow: 0.58,
       splash: 0.1
     }),
     frost: Object.freeze({
       name: 'Null node',
-      note: 'slows bugs down',
+      note: 'strongest single slow',
       cost: 55,
       col: '#8fb8ff',
       rng: 0.22,
       rate: 1.1,
-      dmg: 0.5,
       slow: 0.5
     })
   });
@@ -165,15 +164,15 @@
   }
 
   // Level-scaled tower stats. Pass board unit U to scale range/splash in px.
+  // Towers never deal damage — upgrades deepen the slow and extend range/rate.
   function tstat(tower, U) {
     var T = TYPES[tower.type];
     var l = (tower.lv || 1) - 1;
     var u = typeof U === 'number' ? U : 1;
     return {
-      dmg: T.dmg * (1 + 0.7 * l),
       rng: T.rng * (1 + 0.12 * l) * u,
       rate: T.rate * (1 + 0.15 * l),
-      slow: T.slow ? T.slow - 0.1 * l : 0,
+      slow: Math.max(0.2, T.slow - 0.08 * l),
       splash: T.splash ? T.splash * u : 0
     };
   }

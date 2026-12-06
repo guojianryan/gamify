@@ -654,21 +654,12 @@
     hud();
   }
 
-  function hurt(e, dmg) {
-    if (e.dead) return;
-    e.hp -= dmg;
-    if (e.hp <= 0) {
-      e.dead = true;
-      st.towerKills += 1;
-      var g = 4 + Math.floor(st.wave / 2);
-      st.gold += g;
-      st.score += Math.round(5 * (1 + st.wave * 0.25));
-      var pos = at(e.s);
-      burst(pos[0], pos[1], 'hsl(' + e.hue + ' 95% 65%)', reduce ? 6 : 16);
-      st.floats.push({ x: pos[0], y: pos[1], t: 0, txt: '+' + g + 'g', c: '#ffd166' });
-      boom(0.04);
-      hud();
-    }
+  // Towers only slow — typing hex is the kill. Keep the strongest (lowest) factor.
+  function chill(e, factor) {
+    if (e.dead || !(factor > 0)) return;
+    if (e.slowT > 0) e.slowF = Math.min(e.slowF, factor);
+    else e.slowF = factor;
+    e.slowT = 1.5;
   }
 
   function leak(m) {
@@ -728,7 +719,7 @@
         y: y + sa * r * 1.2,
         e: tgt,
         v: 560,
-        dmg: S.dmg
+        slow: S.slow
       });
       tone(1200, 900, 0.04, 'square', 0.015);
     } else if (t.type === 'byte') {
@@ -739,15 +730,13 @@
         tx: tp[0],
         ty: tp[1],
         v: 320,
-        dmg: S.dmg,
+        slow: S.slow,
         sp: S.splash
       });
       tone(220, 90, 0.12, 'triangle', 0.05);
       st.shake = Math.max(st.shake, reduce ? 0 : 1.5);
     } else {
-      hurt(tgt, S.dmg);
-      tgt.slowT = 1.5;
-      tgt.slowF = S.slow;
+      chill(tgt, S.slow);
       st.beams.push({
         x1: x + ca * r * 1.05,
         y1: y + sa * r * 1.05,
@@ -843,7 +832,7 @@
         var dd = Math.hypot(dx, dy);
         var mv = s.v * dt;
         if (dd <= mv + 4) {
-          hurt(s.e, s.dmg);
+          chill(s.e, s.slow);
           s.done = 1;
         } else {
           s.x += (dx / dd) * mv;
@@ -861,7 +850,7 @@
           st.en.forEach(function (e) {
             if (e.dead) return;
             var p = at(e.s);
-            if (Math.hypot(p[0] - s.tx, p[1] - s.ty) <= s.sp) hurt(e, s.dmg);
+            if (Math.hypot(p[0] - s.tx, p[1] - s.ty) <= s.sp) chill(e, s.slow);
           });
         } else {
           s.x += (dx2 / dd2) * mv2;
@@ -1319,7 +1308,7 @@
             (st.gold < up ? ' disabled' : '') +
             '><i style="background:' +
             T.col +
-            '"></i><span>Upgrade<small>more damage &amp; range</small></span><em>' +
+            '"></i><span>Upgrade<small>stronger slow &amp; range</small></span><em>' +
             up +
             'g</em></button>'
           : '<p class="hd-pop-max">Max level</p>') +
@@ -1429,7 +1418,7 @@
     openOv(
       '<h1>HEX<br>DEFENDER</h1>' +
         '<p>Number bugs are marching on your core. Build towers along the path, then type each bug\'s number in <b class="hd-mint">hex</b> to zap it instantly.</p>' +
-        '<ul><li><b>Towers</b> chip away on their own. <b>Zaps</b> kill outright and pay double gold.</li>' +
+        '<ul><li><b>Towers</b> only slow bugs so you have time to type. <b>Zaps</b> are the only kill and pay the gold.</li>' +
         '<li><b>0–9</b> then <b>A=10 B=11 C=12 D=13 E=14 F=15</b></li>' +
         '<li>4 bits make one hex digit: <b>1011 = B</b></li>' +
         '<li>Two digits count 16s then 1s: <b>B7 = 11×16 + 7 = 183</b></li>' +
