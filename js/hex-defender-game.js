@@ -264,140 +264,111 @@
     cx.shadowOffsetY = on ? 4 * DPR : 0;
   }
 
-  // Abstract circuit nodes — same language as the hex core / empty ⊕ slots.
+  // Abstract colored hex chips — same language as the core, clearly not turrets.
   function drawTower(x, y, r, tw, T, t) {
     var lv = tw.lv || 1;
     var a = tw.ang != null ? tw.ang : -Math.PI / 2;
     var k = tw.kick || 0;
     var pulse = 0.5 + 0.5 * Math.sin(t * 3 + x * 0.1);
     var tip =
-      tw.type === 'byte' ? r * 1.35 : tw.type === 'frost' ? r * 1.05 : r * 1.2;
-    var tipKick = tip * (1 - k * 0.12);
+      tw.type === 'byte' ? r * 1.45 : tw.type === 'frost' ? r * 1.15 : r * 1.3;
+    var tipKick = tip * (1 - k * 0.14);
     var i;
+    var mark =
+      tw.type === 'bit' ? '1' : tw.type === 'byte' ? '8' : 'N';
 
     cx.save();
-    // Soft pad matching empty slots
-    octo(x, y + 2, r * 1.05);
-    cx.fillStyle = '#00000055';
+    // Pad under the chip
+    octo(x, y + 2, r * 1.08);
+    cx.fillStyle = '#00000066';
     cx.fill();
-    octo(x, y, r);
-    cx.fillStyle = metal(x - r, y - r, x + r, y + r, ['#2a2040', '#130d20']);
+    octo(x, y, r * 1.02);
+    cx.fillStyle = '#130d20';
     cx.fill();
     cx.strokeStyle = '#07040d';
-    cx.lineWidth = 1.5;
+    cx.lineWidth = 1.4;
     cx.stroke();
 
-    // Core chip (hex like the goal node)
-    hexPath(cx, x, y, r * 0.72);
-    var chip = cx.createRadialGradient(x, y - r * 0.28, 1, x, y, r * 0.72);
-    chip.addColorStop(0, '#3a2d5c');
-    chip.addColorStop(1, '#140e22');
+    // Solid type-colored hex fill (loud on purpose so the swap from turrets reads)
+    hexPath(cx, x, y, r * 0.82);
+    var chip = cx.createRadialGradient(x - r * 0.2, y - r * 0.25, 1, x, y, r * 0.85);
+    chip.addColorStop(0, T.col);
+    chip.addColorStop(0.55, T.col + 'cc');
+    chip.addColorStop(1, '#0b0714');
     cx.fillStyle = chip;
     cx.fill();
-    cx.strokeStyle = T.col;
-    cx.lineWidth = lv >= 3 ? 2.4 : 1.6;
+    cx.strokeStyle = '#f3eefc';
+    cx.lineWidth = lv >= 3 ? 2.2 : 1.5;
     cx.shadowColor = T.col;
-    cx.shadowBlur = (lv >= 3 ? 10 + pulse * 8 : 5 + pulse * 4) * DPR;
+    cx.shadowBlur = (10 + pulse * 10) * DPR;
     cx.stroke();
     cx.shadowBlur = 0;
 
-    // Nested rings for upgrades
+    // Inner dark plate + glyph
+    hexPath(cx, x, y, r * 0.48);
+    cx.fillStyle = '#0b0714ee';
+    cx.fill();
+    cx.strokeStyle = T.col;
+    cx.lineWidth = 1.4;
+    cx.stroke();
+
+    cx.fillStyle = T.col;
+    cx.font = '700 ' + Math.round(r * 0.55) + 'px "Chakra Petch",sans-serif';
+    cx.textAlign = 'center';
+    cx.textBaseline = 'middle';
+    cx.shadowColor = T.col;
+    cx.shadowBlur = 6 * DPR;
+    cx.fillText(mark, x, y + 1);
+    cx.shadowBlur = 0;
+
     for (i = 1; i < lv; i += 1) {
       cx.beginPath();
-      cx.arc(x, y, r * (0.42 + i * 0.08), 0, 6.3);
-      cx.strokeStyle = T.col + (i === lv - 1 ? '99' : '44');
-      cx.lineWidth = 1.2;
+      cx.arc(x, y, r * (0.55 + i * 0.1), 0, 6.3);
+      cx.strokeStyle = T.col + '88';
+      cx.lineWidth = 1.3;
       cx.stroke();
     }
 
-    // Aim wedge + type glyph
+    // Aim indicator only (no barrel mesh)
     cx.save();
     cx.translate(x, y);
     cx.rotate(a);
     cx.lineCap = 'round';
-    cx.lineJoin = 'round';
-
-    if (tw.type === 'bit') {
-      // Thin forward chevron — single target
+    cx.strokeStyle = '#f3eefc';
+    cx.lineWidth = tw.type === 'byte' ? 3.2 : 2.2;
+    cx.shadowColor = T.col;
+    cx.shadowBlur = 8 * DPR;
+    cx.beginPath();
+    cx.moveTo(r * 0.5, 0);
+    cx.lineTo(tipKick, 0);
+    cx.stroke();
+    if (tw.type === 'byte') {
+      cx.beginPath();
+      cx.arc(0, 0, r * 0.7, -0.85, 0.85);
       cx.strokeStyle = T.col;
-      cx.lineWidth = 2.2;
-      cx.shadowColor = T.col;
-      cx.shadowBlur = (4 + pulse * 5) * DPR;
-      cx.beginPath();
-      cx.moveTo(r * 0.12, 0);
-      cx.lineTo(tipKick, 0);
-      cx.stroke();
-      cx.beginPath();
-      cx.moveTo(tipKick - r * 0.18, -r * 0.14);
-      cx.lineTo(tipKick, 0);
-      cx.lineTo(tipKick - r * 0.18, r * 0.14);
-      cx.stroke();
-      cx.shadowBlur = 0;
-      cx.fillStyle = T.col;
-      cx.beginPath();
-      cx.arc(0, 0, r * 0.12, 0, 6.3);
-      cx.fill();
-    } else if (tw.type === 'byte') {
-      // Wide arc + bold tip — splash
-      cx.strokeStyle = T.col + 'aa';
       cx.lineWidth = 2;
-      cx.beginPath();
-      cx.arc(0, 0, r * 0.5, -0.9, 0.9);
       cx.stroke();
-      if (lv >= 2) {
-        cx.beginPath();
-        cx.arc(0, 0, r * 0.62, -1.05, 1.05);
-        cx.stroke();
-      }
+    } else if (tw.type === 'frost') {
+      cx.beginPath();
+      cx.arc(tipKick, 0, r * 0.12, 0, 6.3);
       cx.fillStyle = T.col;
-      cx.shadowColor = T.col;
-      cx.shadowBlur = (6 + pulse * 6) * DPR;
-      cx.beginPath();
-      cx.moveTo(r * 0.2, -r * 0.22);
-      cx.lineTo(tipKick, 0);
-      cx.lineTo(r * 0.2, r * 0.22);
-      cx.closePath();
       cx.fill();
-      cx.shadowBlur = 0;
-      hexPath(cx, 0, 0, r * 0.2);
-      cx.fillStyle = '#0b0714';
-      cx.fill();
-      cx.strokeStyle = T.col;
-      cx.lineWidth = 1.2;
-      cx.stroke();
     } else {
-      // Rotating thin hex + soft beam — frost / slow
-      cx.save();
-      cx.rotate(t * 0.9);
-      hexPath(cx, 0, 0, r * 0.34);
-      cx.strokeStyle = T.col;
-      cx.lineWidth = 1.5;
-      cx.shadowColor = T.col;
-      cx.shadowBlur = (8 + pulse * 10) * DPR;
-      cx.stroke();
-      hexPath(cx, 0, 0, r * 0.18);
-      cx.stroke();
-      cx.shadowBlur = 0;
-      cx.restore();
-      cx.strokeStyle = T.col + 'cc';
-      cx.lineWidth = 2;
       cx.beginPath();
-      cx.moveTo(r * 0.28, 0);
+      cx.moveTo(tipKick - r * 0.16, -r * 0.12);
       cx.lineTo(tipKick, 0);
+      cx.lineTo(tipKick - r * 0.16, r * 0.12);
       cx.stroke();
-      cx.fillStyle = T.col;
-      cx.beginPath();
-      cx.arc(tipKick, 0, r * 0.07, 0, 6.3);
-      cx.fill();
     }
+    cx.shadowBlur = 0;
 
     if (tw.flash > 0) {
       cx.globalCompositeOperation = 'lighter';
       var f = tw.flash / 0.07;
-      var fr = r * (tw.type === 'byte' ? 0.7 : 0.45) * (0.55 + f * 0.6);
+      var fr = r * (tw.type === 'byte' ? 0.75 : 0.5) * (0.55 + f * 0.65);
       var g = cx.createRadialGradient(tipKick, 0, 0, tipKick, 0, fr);
       g.addColorStop(0, 'rgba(255,255,255,' + f + ')');
-      g.addColorStop(0.4, T.col + 'cc');
+      g.addColorStop(0.4, T.col + 'dd');
       g.addColorStop(1, T.col + '00');
       cx.fillStyle = g;
       cx.beginPath();
@@ -413,7 +384,7 @@
       cx.shadowColor = T.col;
       cx.shadowBlur = 4 * DPR;
       cx.beginPath();
-      cx.arc(x - (lv - 1) * 5 + i * 10, y + r * 1.05 + 5, 2.4, 0, 6.3);
+      cx.arc(x - (lv - 1) * 5 + i * 10, y + r * 1.08 + 5, 2.6, 0, 6.3);
       cx.fill();
     }
     cx.shadowBlur = 0;
