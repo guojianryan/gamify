@@ -108,6 +108,14 @@
     return t === 'NOT' ? 22 : t === 'NAND' ? 27 : t === 'NOR' || t === 'XNOR' ? 30 : t === 'AND' ? 19 : 22;
   }
 
+  function boardW() {
+    var el = $('board');
+    var cw = el && el.clientWidth ? el.clientWidth : 380;
+    if (cw < 420) return 380;
+    if (cw > 760) return 720;
+    return Math.round(cw / 20) * 20;
+  }
+
   function layout(level) {
     var depth = {};
     level.inp.split('').forEach(function (c) {
@@ -141,16 +149,23 @@
         })
         .concat([outs.length])
     );
-    var H = Math.max(200, maxN * 82 + 30);
+    var W = boardW();
+    var H = Math.max(220, maxN * 88 + 40);
+    var span = Math.max(1, maxD - 1);
     var pos = {};
     Object.keys(cols).forEach(function (d) {
       var c = cols[d];
-      var x = +d === 0 ? 34 : maxD === 1 ? 190 : 110 + (+d - 1) * (180 / (maxD - 1));
+      var x =
+        +d === 0
+          ? 40
+          : maxD === 1
+            ? W * 0.42
+            : 100 + (+d - 1) * ((W - 220) / span);
       c.forEach(function (k, i) {
         pos[k] = { x: x, y: (H * (i + 1)) / (c.length + 1) };
       });
     });
-    return { pos: pos, H: H, outs: outs };
+    return { pos: pos, H: H, outs: outs, W: W };
   }
 
   function draw() {
@@ -160,8 +175,8 @@
     var H = lay.H;
     var outs = lay.outs;
     var v = L.evalAll(level, sw);
-    var W = 380;
-    var OX = 338;
+    var W = lay.W;
+    var OX = W - 42;
     var wires = '';
     var flows = '';
     var nodes = '';
@@ -777,4 +792,12 @@
   $('menuBtn').onclick = map;
   lv = null;
   map();
+
+  var resizeT;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeT);
+    resizeT = setTimeout(function () {
+      if (lv) draw();
+    }, 120);
+  });
 })();
