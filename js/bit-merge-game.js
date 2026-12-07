@@ -413,13 +413,11 @@
     state.skips -= 1;
     state.combo = 1;
     sel.clear();
-    state.order = state.nextO;
-    if (!L.canBuildOrder(state.tiles, state.order, bits())) {
-      state.order = L.makeOrder(state.tiles, bits());
-    }
+    // Skip should hand a target the current tiles can fill without merging.
+    state.order = L.makeOrder(state.tiles, bits(), null, Math.random, { ready: true });
     state.nextO = L.makeOrder(state.tiles, bits(), state.order);
     render();
-    setMsg('Skipped.');
+    setMsg('Skipped — tap the bits on screen.');
   });
   $('pauseBtn').addEventListener('click', pauseMenu);
 

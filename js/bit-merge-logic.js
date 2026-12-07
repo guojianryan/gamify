@@ -179,7 +179,10 @@
 
   // Orders must be merge-reachable, and prefer ones that still need a merge
   // (so the board does not always hand you every bit ready-made).
-  function makeOrder(tiles, bitWidth, exclude, random) {
+  // Pass options.ready = true (e.g. after Skip) to require an order solvable
+  // with the tiles already on screen — no merge required.
+  function makeOrder(tiles, bitWidth, exclude, random, options) {
+    var wantReady = !!(options && options.ready);
     var max = Math.pow(2, bitWidth) - 1;
     var rand = function () {
       return typeof random === 'function' ? random() : Math.random();
@@ -192,20 +195,49 @@
       return list[(rand() * list.length) | 0];
     }
 
-    function tryCompose(required, extras) {
+    function tryCompose(required, extras, requireSolve) {
       var order = required;
       var i;
       for (i = 0; i < extras.length; i += 1) {
         var next = order | extras[i];
         if (next === exclude || next > max) continue;
-        if (canBuildOrder(tiles, next, bitWidth)) order = next;
+        if (requireSolve) {
+          if (solve(tiles, next)) order = next;
+        } else if (canBuildOrder(tiles, next, bitWidth)) {
+          order = next;
+        }
       }
       if (!order || order === exclude) return 0;
+      if (requireSolve) return solve(tiles, order) ? order : 0;
       if (!canBuildOrder(tiles, order, bitWidth)) return 0;
       return order;
     }
 
     var attempt;
+    if (wantReady) {
+      if (!bits.ready.length) return bits.merge[0] || pool[0] || 1;
+      for (attempt = 0; attempt < 60; attempt += 1) {
+        var readyBase = pick(bits.ready);
+        var readyMore = [];
+        var readyN = bits.ready.length >= 2 ? 1 + ((rand() * 2) | 0) : 0;
+        var readyG = 0;
+        while (readyMore.length < readyN && readyG < 16) {
+          readyG += 1;
+          var readyBit = pick(bits.ready);
+          if (readyBit !== readyBase && readyMore.indexOf(readyBit) < 0) {
+            readyMore.push(readyBit);
+          }
+        }
+        var solvable = tryCompose(readyBase, readyMore, true);
+        if (solvable) return solvable;
+      }
+      for (attempt = 0; attempt < bits.ready.length; attempt += 1) {
+        var single = bits.ready[attempt];
+        if (single !== exclude && solve(tiles, single)) return single;
+      }
+      return bits.ready[0];
+    }
+
     // Prefer anchoring on a bit that is not on the board yet.
     if (bits.merge.length) {
       for (attempt = 0; attempt < 48; attempt += 1) {
@@ -218,7 +250,7 @@
           var add = pick(pool);
           if (add !== anchor && extras.indexOf(add) < 0) extras.push(add);
         }
-        var merged = tryCompose(anchor, extras);
+        var merged = tryCompose(anchor, extras, false);
         if (merged && !solve(tiles, merged)) return merged;
       }
       // Single merge-up bit is still a good order.
@@ -239,7 +271,7 @@
         var bit = pick(pool);
         if (bit !== base && more.indexOf(bit) < 0) more.push(bit);
       }
-      var readyOrder = tryCompose(base, more);
+      var readyOrder = tryCompose(base, more, false);
       if (readyOrder) return readyOrder;
     }
     return bits.ready[0] || bits.merge[0] || pool[0] || 1;
