@@ -150,17 +150,23 @@
         .concat([outs.length])
     );
     var W = boardW();
-    var H = Math.max(220, maxN * 88 + 40);
-    var span = Math.max(1, maxD - 1);
+    var H = Math.max(260, maxN * 100 + 56);
+    var leftX = 52;
+    var rightPad = 78;
+    // Keep first gate column well clear of the switch column.
+    var startGate = leftX + Math.max(170, Math.min(260, Math.round(W * 0.4)));
+    var endGate = Math.max(startGate + 48, W - rightPad - 36);
     var pos = {};
     Object.keys(cols).forEach(function (d) {
       var c = cols[d];
-      var x =
-        +d === 0
-          ? 40
-          : maxD === 1
-            ? W * 0.42
-            : 100 + (+d - 1) * ((W - 220) / span);
+      var x;
+      if (+d === 0) {
+        x = leftX;
+      } else if (maxD === 1) {
+        x = Math.round((startGate + endGate) / 2);
+      } else {
+        x = Math.round(startGate + ((+d - 1) * (endGate - startGate)) / (maxD - 1));
+      }
       c.forEach(function (k, i) {
         pos[k] = { x: x, y: (H * (i + 1)) / (c.length + 1) };
       });
@@ -176,46 +182,81 @@
     var outs = lay.outs;
     var v = L.evalAll(level, sw);
     var W = lay.W;
-    var OX = W - 42;
-    var wires = '';
+    var OX = W - 48;
+    var wireList = [];
     var flows = '';
     var nodes = '';
+    var srcLanes = Object.create(null);
 
-    function srcPt(k) {
+    function srcPt(k, lane) {
       var p = pos[k];
-      if (level.inp.indexOf(k) >= 0) return [p.x + 30, p.y];
+      var lift = (lane || 0) * 5;
+      if (level.inp.indexOf(k) >= 0) return [p.x + 32, p.y + lift];
       var g = level.gates.find(function (gate) {
         return gate.id === k;
       });
-      return [p.x + (g.t === '?' ? 24 : outX(g.t)), p.y];
+      return [p.x + (g.t === '?' ? 24 : outX(g.t)), p.y + lift];
     }
 
-    function wire(a, b, on) {
+    function nextLane(k) {
+      srcLanes[k] = (srcLanes[k] || 0) + 1;
+      return srcLanes[k] - 1;
+    }
+
+    // Orthogonal run with a lane-staggered vertical trunk so crossings read.
+    function wire(a, b, on, lane) {
+      lane = lane || 0;
       var x1 = a[0];
       var y1 = a[1];
       var x2 = b[0];
       var y2 = b[1];
-      var m = (x1 + x2) / 2;
-      var d = 'M' + x1 + ',' + y1 + ' C' + m + ',' + y1 + ' ' + m + ',' + y2 + ' ' + x2 + ',' + y2;
-      wires += '<path class="w' + (on ? ' on' : '') + '" d="' + d + '"/>';
-      if (on) flows += '<path class="flow" d="' + d + '"/>';
+      var span = Math.max(24, x2 - x1);
+      var mx = x1 + Math.min(span * 0.62, 52 + lane * 18);
+      if (mx > x2 - 18) mx = (x1 + x2) / 2;
+      var d;
+      if (Math.abs(y2 - y1) < 2) {
+        d = 'M' + x1 + ',' + y1 + ' H' + x2;
+      } else {
+        d = 'M' + x1 + ',' + y1 + ' H' + mx + ' V' + y2 + ' H' + x2;
+      }
+      wireList.push({ d: d, on: !!on });
     }
 
     level.gates.forEach(function (g) {
       var p = pos[g.id];
       g.in.forEach(function (k, i) {
-        var ty = g.in.length === 1 ? p.y : p.y + (i ? 10 : -10);
+        var lane = nextLane(k);
+        var pinGap = g.in.length === 1 ? 0 : i ? 16 : -16;
+        var ty = p.y + pinGap;
         wire(
-          srcPt(k),
+          srcPt(k, lane),
           [p.x - (g.t === 'XOR' || g.t === 'XNOR' ? 30 : 22), ty],
-          v[k]
+          v[k],
+          lane
         );
       });
     });
 
-    var oy = outs.length === 1 ? [H / 2] : [H * 0.32, H * 0.72];
+    var oy = outs.length === 1 ? [H / 2] : [H * 0.3, H * 0.7];
     outs.forEach(function (k, i) {
-      wire(srcPt(k), [OX - 26, oy[i]], v[k]);
+      var lane = nextLane(k);
+      wire(srcPt(k, lane), [OX - 28, oy[i]], v[k], lane);
+    });
+
+    // Paint order: halos, idle wires, live wires (live sits on top at crossings).
+    var wires = wireList
+      .map(function (w) {
+        return '<path class="w-under" d="' + w.d + '"/>';
+      })
+      .join('');
+    wireList.forEach(function (w) {
+      if (!w.on) wires += '<path class="w" d="' + w.d + '"/>';
+    });
+    wireList.forEach(function (w) {
+      if (w.on) {
+        wires += '<path class="w on" d="' + w.d + '"/>';
+        flows += '<path class="flow" d="' + w.d + '"/>';
+      }
     });
 
     level.inp.split('').forEach(function (c) {
