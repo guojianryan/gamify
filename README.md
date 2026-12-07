@@ -10,6 +10,12 @@ python3 -m http.server 8000
 
 Then visit `/`, `/binary/` (Bit Merge), `/drill/` (Binary Drill), `/hex/` (Hex Defender), and `/gates/` (Logic Heist).
 
+Pages open behind a class password gate. The page stores only the SHA-256 hash of the password (`js/gate.js`); a correct unlock is remembered for the browser tab via `sessionStorage`.
+
+```bash
+node --test test/gate.test.js
+```
+
 ## Bit Merge
 
 Fill each order with its binary bits (9 needs 8 and 1 — not 4+4+1). Orders often ask for a bit you still need to merge. A register lights the bits you have filled. Swipe equals (4+4 → 8) to build the tile, then tap.
