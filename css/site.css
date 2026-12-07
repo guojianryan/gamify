@@ -121,7 +121,9 @@ input {
 
 .mast nav {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px 16px;
   font-family: var(--mono);
   font-size: 0.85rem;
 }
@@ -442,7 +444,7 @@ a.button.secondary {
 
 body[data-game="binary"] .ruler {
   margin: 0 0 8px;
-  color: var(--sheet);
+  color: var(--ink-soft);
   font-size: 1.05rem;
   font-weight: 600;
 }
@@ -469,7 +471,7 @@ body[data-game="binary"] .ruler .eq {
 body[data-game="binary"] .setup {
   display: block;
   padding: 22px 28px 20px;
-  border-bottom: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--line);
 }
 
 body[data-game="binary"] .setup h1 {
@@ -493,6 +495,18 @@ body[data-game="binary"] .setup .deck {
 body[data-game="binary"] .setup form {
   margin: 0;
   flex: 0 0 auto;
+}
+
+body[data-game="binary"] .setup-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 11rem;
+}
+
+body[data-game="binary"] .setup-actions .button {
+  width: 100%;
 }
 
 body[data-game="binary"] .best-pace {
@@ -593,7 +607,7 @@ button.bit:not(:disabled):hover {
 
 .sum.exact,
 .left.exact {
-  color: var(--moss-ink);
+  color: var(--moss);
 }
 
 .sum.over {
@@ -891,12 +905,13 @@ body[data-game="binary"] .pace-name.clock {
 .pip {
   width: 8px;
   height: 8px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--line);
   background: transparent;
 }
 
 .pip.on {
-  background: var(--ink);
+  background: var(--moss);
+  border-color: var(--moss);
 }
 
 .gain {
@@ -963,7 +978,12 @@ body[data-game="binary"] .pace-name.clock {
 }
 
 body[data-game="binary"] .shell {
+  max-width: 920px;
   margin-top: 12px;
+}
+
+body[data-game="binary"] .mast a[aria-current="page"] {
+  color: var(--moss);
 }
 
 body[data-game="binary"] .play-layout {
@@ -1550,7 +1570,7 @@ body.keypad-open {
 
 .unlock-track {
   height: 8px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--line);
   background: #2a2622;
   overflow: hidden;
   margin-bottom: 6px;
@@ -2419,6 +2439,11 @@ body[data-game="bit-merge"] .bm-main {
   gap: 10px;
 }
 
+.bm-trow > div:first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
 .bm-lab {
   color: var(--ink-soft);
   font-size: 14px;
@@ -2430,11 +2455,16 @@ body[data-game="bit-merge"] .bm-main {
 }
 
 .bm-ticket .order.bin {
-  font: 700 clamp(28px, 8.6vw, 44px)/1.1 var(--mono);
+  font: 700 clamp(16px, 4.6vw, 26px)/1.15 var(--mono);
+  letter-spacing: 0.02em;
   margin-top: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
 }
 
 .bm-next {
+  flex: 0 0 auto;
   text-align: right;
 }
 
@@ -2448,7 +2478,9 @@ body[data-game="bit-merge"] .bm-main {
 }
 
 .bm-next div.bin {
-  font: 500 18px var(--mono);
+  font: 500 14px var(--mono);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 .bm-reg {
@@ -4138,7 +4170,11 @@ body[data-game="logic-heist"] .tips h2 {
   }
 
   .bm-ticket .order.bin {
-    font-size: clamp(34px, 3.6vw, 52px);
+    font-size: clamp(22px, 2.4vw, 32px);
+  }
+
+  .bm-next div.bin {
+    font-size: 16px;
   }
 
   .bm-board .tile .v {
@@ -4315,4 +4351,88 @@ body[data-game="logic-heist"] .tips h2 {
   .lh-door div {
     animation: none !important;
   }
+}
+
+/* ——— Site password gate ——— */
+
+html.site-locked,
+html.site-locked body {
+  min-height: 100%;
+}
+
+html.site-locked body > *:not(.site-gate) {
+  display: none !important;
+}
+
+.site-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse at 30% 20%, #2a221c 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 80%, #1a241c 0%, transparent 50%),
+    var(--paper);
+}
+
+.site-gate-card {
+  width: min(100%, 420px);
+  padding: 28px 24px 24px;
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  background: var(--sheet);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.site-gate-card h1 {
+  margin: 0 0 10px;
+  font-size: clamp(2rem, 6vw, 2.6rem);
+}
+
+.site-gate-deck {
+  margin: 0 0 18px;
+  color: var(--ink-soft);
+}
+
+.site-gate-lab {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.site-gate-input {
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 10px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--ticket);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 1.05rem;
+}
+
+.site-gate-input:focus {
+  outline: 3px solid var(--moss);
+  outline-offset: 2px;
+}
+
+.site-gate-err {
+  margin: 0 0 12px;
+  color: var(--stamp);
+  font-family: var(--mono);
+  font-size: 0.9rem;
+}
+
+.site-gate-card .button {
+  width: 100%;
+  margin-top: 4px;
 }

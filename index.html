@@ -4,14 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gamify — lesson games</title>
-  <meta name="description" content="Gamify is a home for class games. Start with Bit Merge, defend a hex core in Hex Defender, or crack vaults in Logic Heist.">
+  <meta name="description" content="Gamify is a home for class games. Start with Bit Merge, race the Binary Drill, defend a hex core in Hex Defender, or crack vaults in Logic Heist.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="Gamify">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/site.css?v=44">
+  <script src="js/gate.js?v=44"></script>
 </head>
 <body>
   <a class="skip" href="#try">Skip to the try-it board</a>
@@ -20,6 +21,7 @@
       <a class="brand" href="./">Gamify</a>
       <nav aria-label="Lessons">
         <a href="binary/">Bit Merge</a>
+        <a href="drill/">Binary Drill</a>
         <a href="hex/">Hex Defender</a>
         <a href="gates/">Logic Heist</a>
       </nav>
@@ -30,10 +32,10 @@
         <div>
           <p class="kicker">Lesson arcade</p>
           <h1>Make binary <em>a reflex.</em></h1>
-          <p class="deck">A home for class games. Merge power-of-two tiles to fill an order, defend a hex core from number bugs, or crack vaults in Logic Heist.</p>
+          <p class="deck">A home for class games. Merge power-of-two tiles to fill an order, race an 8-bit conversion drill, defend a hex core from number bugs, or crack vaults in Logic Heist.</p>
           <div class="actions">
             <a class="button" href="binary/">Play Bit Merge</a>
-            <a class="button secondary" href="hex/">Hex Defender</a>
+            <a class="button secondary" href="drill/">Binary Drill</a>
           </div>
           <p id="landing-best" class="best-line" hidden></p>
         </div>
@@ -64,7 +66,7 @@
 
       <section class="section" aria-labelledby="bench-title">
         <h2 id="bench-title">On the bench</h2>
-        <p>Each game gets its own page. Three are ready to play.</p>
+        <p>Each game gets its own page. Four are ready to play.</p>
         <ol class="bench">
           <li>
             <span class="index">01</span>
@@ -77,13 +79,21 @@
           <li>
             <span class="index">02</span>
             <div>
+              <h3><a href="drill/">Binary Drill</a></h3>
+              <p>Set bits for a decimal, or type the total for a byte, before the column fills.</p>
+            </div>
+            <a class="go" href="drill/">Play</a>
+          </li>
+          <li>
+            <span class="index">03</span>
+            <div>
               <h3><a href="hex/">Hex Defender</a></h3>
               <p>Bugs march the path. Towers only slow them — type hex to zap before they breach the core.</p>
             </div>
             <a class="go" href="hex/">Play</a>
           </li>
           <li>
-            <span class="index">03</span>
+            <span class="index">04</span>
             <div>
               <h3><a href="gates/">Logic Heist</a></h3>
               <p>Flip switches so the lock opens without tripping the alarm — or repair missing chips.</p>
@@ -91,7 +101,7 @@
             <a class="go" href="gates/">Play</a>
           </li>
           <li>
-            <span class="index">04</span>
+            <span class="index">05</span>
             <div>
               <h3>Subnet masks</h3>
               <p>A later page. Prefixes, masks, and the same place values.</p>
@@ -109,8 +119,8 @@
             A number (or binary, later) sits on the ticket. Tap tiles that add up to it. The register shows which bits you have filled.
           </li>
           <li>
-            <strong>Merge when stuck</strong>
-            Swipe the board to slide tiles. Equal neighbors merge into the next power of two, so big orders take fewer taps.
+            <strong>Merge to build bits</strong>
+            Orders often ask for a bit that is not on the board yet. Swipe equals to merge into the next power of two, then tap.
           </li>
           <li>
             <strong>Clear fifteen</strong>

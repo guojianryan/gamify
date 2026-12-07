@@ -172,7 +172,7 @@
     var spawned = L.spawn(state.tiles, bits(), 2 + (Math.random() < 0.4 ? 1 : 0));
     state.tiles = spawned.tiles;
     state.order = state.nextO;
-    if (!L.solve(state.tiles, state.order)) {
+    if (!L.canBuildOrder(state.tiles, state.order, bits())) {
       state.order = L.makeOrder(state.tiles, bits());
     }
     state.nextO = L.makeOrder(state.tiles, bits(), state.order);
@@ -273,7 +273,7 @@
     sel.clear();
     var spawned = L.spawn(state.tiles, bits(), 1);
     state.tiles = spawned.tiles;
-    if (!L.solve(state.tiles, state.order)) {
+    if (!L.canBuildOrder(state.tiles, state.order, bits())) {
       state.order = L.makeOrder(state.tiles, bits());
       setMsg('Board changed: new order.');
     } else {
@@ -284,7 +284,9 @@
               ' pair' +
               (result.merged.length > 1 ? 's' : '') +
               '.'
-          : 'Slid.'
+          : L.solve(state.tiles, state.order)
+            ? 'Slid.'
+            : 'Merge equals to build a missing bit.'
       );
     }
     animateSwipe(result.moves, result.merged, spawned.placed);
@@ -327,9 +329,9 @@
       ' · best ' +
       best +
       '</p>' +
-      '<ul><li>Each order is a number. Tap the power-of-two tiles for its bits — 9 needs 8 and 1, not 4+4+1.</li>' +
+      '<ul><li>Each order is a number. Tap one power-of-two tile per set bit — 9 needs 8 and 1, not 4+4+1.</li>' +
+      '<li>Orders often ask for a bit you still need to build. Swipe equals to merge (4+4 → 8), then tap.</li>' +
       '<li>The register lights each bit you\'ve filled: green if the order needs it, red if not.</li>' +
-      '<li>Duplicate bits do not count. Swipe to merge equals (4+4 → 8) to build the tile you need.</li>' +
       '<li>One tile per set bit clears the order and raises your combo by ×0.25.</li></ul>' +
       levelList() +
       '<div class="row"><button type="button" class="go" id="res">Resume</button>' +
@@ -388,7 +390,11 @@
   $('hint').addEventListener('click', function () {
     var sol = L.solve(state.tiles, state.order);
     if (!sol) {
-      setMsg('No match: skip this one.');
+      setMsg(
+        L.canBuildOrder(state.tiles, state.order, bits())
+          ? 'Merge two equal tiles first, then tap the bits.'
+          : 'No path to this order: skip this one.'
+      );
       return;
     }
     sel.clear();
@@ -407,13 +413,11 @@
     state.skips -= 1;
     state.combo = 1;
     sel.clear();
-    state.order = state.nextO;
-    if (!L.solve(state.tiles, state.order)) {
-      state.order = L.makeOrder(state.tiles, bits());
-    }
+    // Skip should hand a target the current tiles can fill without merging.
+    state.order = L.makeOrder(state.tiles, bits(), null, Math.random, { ready: true });
     state.nextO = L.makeOrder(state.tiles, bits(), state.order);
     render();
-    setMsg('Skipped.');
+    setMsg('Skipped — tap the bits on screen.');
   });
   $('pauseBtn').addEventListener('click', pauseMenu);
 

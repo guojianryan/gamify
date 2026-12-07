@@ -11,7 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/site.css?v=36">
+  <link rel="stylesheet" href="../css/site.css?v=44">
+  <script src="../js/gate.js?v=44"></script>
 </head>
 <body data-game="bit-merge">
   <a class="skip" href="#board">Skip to the board</a>
@@ -20,6 +21,7 @@
       <a class="brand" href="../">Gamify</a>
       <nav aria-label="Lessons">
         <a href="./" aria-current="page">Bit Merge</a>
+        <a href="../drill/">Binary Drill</a>
         <a href="../hex/">Hex Defender</a>
         <a href="../gates/">Logic Heist</a>
       </nav>
@@ -67,15 +69,15 @@
             <span id="skipT">Skip 3</span>
           </button>
         </div>
-        <p class="bm-tip">Tap one tile per set bit · swipe to merge equals (4+4 → 8) when you need a larger bit</p>
+        <p class="bm-tip">Orders often need a merge first · swipe equals (4+4 → 8), then tap one tile per set bit</p>
       </div>
 
       <section class="section tips" id="ways">
         <h2>How Bit Merge works</h2>
         <ul>
           <li>Each order is a number. Fill it with its binary bits: 9 is 8+1, not 4+4+1. Clear resets the selection.</li>
+          <li>Orders often ask for a bit that is not on the board yet — swipe equals to merge (4+4 → 8), then tap.</li>
           <li>The register lights each bit you have filled: green if the order needs it, red if not.</li>
-          <li>Two of the same tile share a bit and do not count — swipe to merge them into the next power of two.</li>
           <li>Levels grow from a nibble (1–15) to six bits, a full byte, then reverse binary orders.</li>
         </ul>
       </section>
@@ -89,7 +91,7 @@
 
   <div class="bm-ov" id="ov"><div class="bm-card" id="card"></div></div>
   <noscript>This game needs JavaScript.</noscript>
-  <script src="../js/bit-merge-logic.js?v=36"></script>
-  <script src="../js/bit-merge-game.js?v=36"></script>
+  <script src="../js/bit-merge-logic.js?v=42"></script>
+  <script src="../js/bit-merge-game.js?v=42"></script>
 </body>
 </html>
