@@ -62,6 +62,13 @@ test('canBuildOrder allows merge-up; makeOrder prefers orders that need a merge'
   assert.ok(L.canBuildOrder(tiles, order, 4), 'order must be reachable by merging');
   assert.equal(L.solve(tiles, order), null, 'with 4+4+1, prefer an order that still needs a merge');
 
+  // Skip path: ready orders must be fillable with tiles already on screen.
+  const ready = L.makeOrder(tiles, 4, null, sequence([0.2, 0.4, 0.6, 0.8, 0.1, 0.3]), { ready: true });
+  assert.ok(ready >= 1 && ready <= 15);
+  assert.ok(L.solve(tiles, ready), 'ready order must be immediately solvable');
+  assert.notEqual(ready, 8, 'ready mode must not ask for 8 when only 4+4 can make it');
+  assert.notEqual(ready, 9, 'ready mode must not ask for 9 without an 8 tile');
+
   // Every power already on the board: fall back to an immediately solvable order.
   const rich = [8, 4, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
   const again = L.makeOrder(rich, 4, null, sequence([0.9, 0.1, 0.2, 0.3, 0.4, 0.5]));

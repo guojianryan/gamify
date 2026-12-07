@@ -16,7 +16,7 @@ Fill each order with its binary bits (9 needs 8 and 1 — not 4+4+1). Orders oft
 
 - Levels: Nibble (1–15), Six bits (to 63), Byte (to 255), then Reverse (orders in binary).
 - Fifteen orders clear a level. One tile per set bit clears the order and raises the combo.
-- Undo, Hint, and Skip (three per level) sit under the board.
+- Undo, Hint, and Skip (three per level) sit under the board. Skip deals a new order you can fill with the tiles already on screen.
 - Best score stays in this browser (`localStorage` key `bm-best`).
 
 The rules live in `js/bit-merge-logic.js` and do not touch the page:
