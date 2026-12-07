@@ -16,7 +16,7 @@
   var WAVES = Object.freeze([
     Object.freeze({ sub: 'decimal → 1 hex digit', d: 1, kind: 'dec' }),
     Object.freeze({ sub: '4-bit binary → 1 hex digit', d: 1, kind: 'bin' }),
-    Object.freeze({ sub: 'decimal → 2 hex digits', d: 2, kind: 'dec' }),
+    Object.freeze({ sub: 'decimal (10–99) → 2 hex digits', d: 2, kind: 'dec' }),
     Object.freeze({ sub: '8-bit binary → 2 hex digits', d: 2, kind: 'bin' }),
     Object.freeze({ sub: 'mixed — and tougher bugs', d: 2, kind: 'mix' })
   ]);
@@ -121,7 +121,8 @@
       kind = (typeof random === 'function' ? random() : Math.random()) < 0.5 ? 'dec' : 'bin';
       value = rnd(256, random);
     } else if (w.d === 2 && kind === 'dec') {
-      value = 16 + rnd(240, random);
+      // Wave 3: keep labels as two-digit decimals only (10–99 → 0A–63).
+      value = 10 + rnd(90, random);
     } else if (w.d === 2) {
       value = rnd(256, random);
     } else {

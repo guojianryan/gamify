@@ -51,8 +51,18 @@ test('makeBugQuestion and bugLabel respect wave kinds', () => {
 
   const byte = L.makeBugQuestion(2, sequence([0.1]));
   assert.equal(byte.kind, 'dec');
-  assert.ok(byte.v >= 16 && byte.v < 256);
+  assert.ok(byte.v >= 10 && byte.v < 100);
+  assert.equal(String(byte.v).length, 2);
   assert.equal(byte.ans.length, 2);
+  assert.equal(L.waveInfo(2).sub, 'decimal (10–99) → 2 hex digits');
+
+  // Wave 3 must never show 1-digit or 3-digit decimals.
+  for (let i = 0; i < 90; i += 1) {
+    const q = L.makeBugQuestion(2, sequence([i / 90]));
+    assert.ok(q.v >= 10 && q.v <= 99, `wave 3 value ${q.v}`);
+    assert.equal(String(q.v).length, 2);
+    assert.equal(q.ans, L.hx(q.v, 2));
+  }
 
   const mix = L.makeBugQuestion(4, sequence([0.2, 0.4]));
   assert.ok(mix.kind === 'dec' || mix.kind === 'bin');

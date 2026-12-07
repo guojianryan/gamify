@@ -12,7 +12,7 @@ Tower-defence hex drill. Bugs march a winding data path toward your hex core. Bu
 
 1. Decimal → 1 hex digit (`0`–`F`)
 2. 4-bit binary → 1 hex digit
-3. Decimal → 2 hex digits (`10`–`FF`)
+3. Decimal → 2 hex digits (`10`–`99` only — two-digit labels)
 4. 8-bit binary → 2 hex digits
 5. Mixed labels, tougher bugs (tanks / runners)
 
