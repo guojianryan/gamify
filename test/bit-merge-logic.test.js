@@ -30,19 +30,36 @@ test('spawn fills empty cells with powers of two inside the bit width', () => {
   });
 });
 
-test('solve finds the smallest subset that hits the order', () => {
-  const tiles = [8, 0, 4, 0, 2, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-  assert.deepEqual(L.solve(tiles, 13).sort((a, b) => a - b), [0, 2, 6]);
-  assert.equal(L.solve(tiles, 99), null);
-  assert.deepEqual(L.solve(tiles, 8), [0]);
+test('solve needs one tile per set bit — 9 is 8+1, not 4+4+1', () => {
+  const bits = [8, 0, 4, 0, 2, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  assert.deepEqual(L.solve(bits, 13).sort((a, b) => a - b), [0, 2, 6]);
+  assert.equal(L.solve(bits, 99), null);
+  assert.deepEqual(L.solve(bits, 8), [0]);
+  assert.deepEqual(
+    L.solve([8, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 9).sort((a, b) => a - b),
+    [0, 1]
+  );
+  assert.equal(L.solve([4, 4, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 9), null);
 });
 
-test('makeOrder stays inside the level max and prefers multi-tile sums', () => {
-  const tiles = [8, 4, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+test('bitCover rejects duplicate bits; matchesOrder requires exact cover', () => {
+  const tiles = [4, 4, 1, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  assert.equal(L.bitCover(tiles, [0, 1]).overlap, true);
+  assert.equal(L.matchesOrder(tiles, [0, 1, 2], 9), false);
+  assert.equal(L.matchesOrder(tiles, [3, 2], 9), true);
+  assert.equal(L.matchesOrder(tiles, [3], 9), false);
+});
+
+test('makeOrder only asks for bits you already have as tiles', () => {
+  const tiles = [4, 4, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
   const order = L.makeOrder(tiles, 4, null, sequence([0.1, 0.2, 0.3, 0.4, 0.5]));
   assert.ok(order >= 1 && order <= 15);
-  const again = L.makeOrder(tiles, 4, order, sequence([0.9, 0.1, 0.2, 0.3, 0.4]));
+  assert.ok(L.solve(tiles, order), 'order must be bit-cover solvable');
+  assert.notEqual(order, 9, 'cannot ask for 9 without an 8 tile');
+  const rich = [8, 4, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  const again = L.makeOrder(rich, 4, null, sequence([0.9, 0.1, 0.2, 0.3, 0.4]));
   assert.ok(again >= 1 && again <= 15);
+  assert.ok(L.solve(rich, again));
 });
 
 test('swipe merges equals left and never past the max tile', () => {
@@ -59,6 +76,10 @@ test('swipe merges equals left and never past the max tile', () => {
   assert.equal(capped.tiles[0], 8);
   assert.equal(capped.tiles[1], 8);
   assert.deepEqual(capped.merged, []);
+
+  // 4+4 → 8 so a later order can ask for bit 8
+  const toEight = L.swipe([4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 0, 4);
+  assert.equal(toEight.tiles[0], 8);
 });
 
 test('swipe up packs a column', () => {

@@ -12,10 +12,10 @@ Then visit `/`, `/binary/` (Bit Merge), `/hex/` (Hex Defender), and `/gates/` (L
 
 ## Bit Merge
 
-Fill each order by tapping power-of-two tiles. A register lights the bits you have filled. Swipe the board to slide and merge equal tiles (2048-style) so bigger orders take fewer taps.
+Fill each order with its binary bits (9 needs 8 and 1 — not 4+4+1). A register lights the bits you have filled. Swipe to merge equal tiles (4+4 → 8) when you need a larger bit.
 
 - Levels: Nibble (1–15), Six bits (to 63), Byte (to 255), then Reverse (orders in binary).
-- Fifteen orders clear a level. One tile per set bit is a perfect clear and raises the combo.
+- Fifteen orders clear a level. One tile per set bit clears the order and raises the combo.
 - Undo, Hint, and Skip (three per level) sit under the board.
 - Best score stays in this browser (`localStorage` key `bm-best`).
 
