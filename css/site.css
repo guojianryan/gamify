@@ -497,6 +497,18 @@ body[data-game="binary"] .setup form {
   flex: 0 0 auto;
 }
 
+body[data-game="binary"] .setup-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 11rem;
+}
+
+body[data-game="binary"] .setup-actions .button {
+  width: 100%;
+}
+
 body[data-game="binary"] .best-pace {
   margin: 14px 0 0;
   max-width: none;

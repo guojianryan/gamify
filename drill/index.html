@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/site.css?v=39">
+  <link rel="stylesheet" href="../css/site.css?v=41">
 </head>
 <body data-status="ready" data-game="binary">
   <a class="skip" href="#board">Skip to the column</a>
@@ -34,10 +34,11 @@
         <div class="banner-row">
           <div>
             <h1>Binary Drill</h1>
-            <p class="deck">Eight places, from 128 down to 1. Build the number, or read it. Warm-up, then a 1, 2, or 5 minute race.</p>
+            <p class="deck">Eight places, from 128 down to 1. Build the number, or read it. Warm up first, or skip straight to a 1, 2, or 5 minute race.</p>
           </div>
-          <form id="setup-form">
+          <form id="setup-form" class="setup-actions">
             <button class="button" type="submit" id="start">Start</button>
+            <button class="button secondary" type="button" id="skip-warmup">Skip to race</button>
           </form>
         </div>
         <p id="best-pace" class="best-pace" hidden></p>
@@ -75,6 +76,7 @@
               <label class="check"><input type="checkbox" id="force-values"> Place values</label>
               <button type="button" class="button secondary" id="mute">Sound on</button>
               <button type="button" class="button secondary" id="pause" hidden>Pause</button>
+              <button type="button" class="button secondary" id="skip-warmup-play" hidden>Skip warm-up</button>
               <button type="button" class="button secondary" id="show-howto" aria-expanded="false" aria-controls="howto">How to play</button>
             </div>
           </div>
@@ -109,7 +111,7 @@
             <li><strong>Rows grow downward.</strong> Place values sit at the top. The first row is right under them, and a new row is added below the ones still in play. Solving a row lets the ones under it move up.</li>
             <li><strong>A miss stays up.</strong> Read the working, then try that row once more.</li>
             <li><strong>The column fills.</strong> Six rows fit. One more arrival ends the round.</li>
-            <li><strong>Then the clock.</strong> Warm-up starts with numbers up to 15, then 63, then 255. All eight bits stay visible. After warm-up, pick 1, 2, or 5 minutes. Faster clears score more.</li>
+            <li><strong>Then the clock.</strong> Warm-up starts with numbers up to 15, then 63, then 255. All eight bits stay visible. After warm-up — or if you skip it — pick 1, 2, or 5 minutes. Faster clears score more.</li>
           </ol>
           <p class="keys">Tap a row to select it. On a bit row, keys 1–8 flip columns from the left. On a decimal row, the keypad pops up. P pauses.</p>
         </div>
@@ -127,15 +129,15 @@
     </main>
 
     <footer class="colophon">
-      <p>Warm-up is slow. Then a 1, 2, or 5 minute race: the goal is as many points as possible, and a faster row is worth more. Scores and weak spots stay in this browser.</p>
+      <p>Warm-up is slow, and you can skip it. Then a 1, 2, or 5 minute race: the goal is as many points as you can, and a faster row is worth more. Scores and weak spots stay in this browser.</p>
       <p><a href="../">All lessons</a></p>
     </footer>
   </div>
   <div id="choose" class="choose" hidden>
     <div class="card">
-      <p class="kicker">After warm-up</p>
+      <p class="kicker" id="choose-kicker">After warm-up</p>
       <h2>Pick a time</h2>
-      <p>Score as many points as you can. A faster row is worth more. The score starts over at zero.</p>
+      <p id="choose-lead">Score as many points as you can. A faster row is worth more. The score starts over at zero.</p>
       <div class="time-choices">
         <button type="button" class="button" data-limit="60">1 minute</button>
         <button type="button" class="button" data-limit="120">2 minutes</button>
@@ -165,7 +167,7 @@
   </div>
   <p class="sr-only" id="live" aria-live="polite"></p>
   <noscript>This game needs JavaScript.</noscript>
-  <script src="../js/binary-logic.js?v=39"></script>
-  <script src="../js/binary-game.js?v=39"></script>
+  <script src="../js/binary-logic.js?v=41"></script>
+  <script src="../js/binary-game.js?v=41"></script>
 </body>
 </html>
