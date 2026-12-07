@@ -3554,7 +3554,16 @@ body[data-game="logic-heist"] .tips h2 {
   border: 1.5px solid var(--lh-line);
   border-radius: 16px;
   background: radial-gradient(130% 90% at 80% 0%, #16231e, #0b100e 70%);
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x manipulation;
+  scrollbar-color: #3d5449 transparent;
+}
+
+.lh-board.scroll-x {
+  box-shadow: inset -20px 0 18px -18px #000000cc;
 }
 
 .lh-board::before {
@@ -3571,8 +3580,9 @@ body[data-game="logic-heist"] .tips h2 {
   position: relative;
   display: block;
   width: 100%;
+  min-width: 100%;
   height: auto;
-  touch-action: manipulation;
+  touch-action: pan-x manipulation;
   user-select: none;
   -webkit-user-select: none;
 }

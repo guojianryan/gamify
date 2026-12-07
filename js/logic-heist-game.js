@@ -108,12 +108,16 @@
     return t === 'NOT' ? 22 : t === 'NAND' ? 27 : t === 'NOR' || t === 'XNOR' ? 30 : t === 'AND' ? 19 : 22;
   }
 
-  function boardW() {
+  // Never compress the schematic below this — narrow phones scroll horizontally.
+  function boardW(maxD) {
     var el = $('board');
     var cw = el && el.clientWidth ? el.clientWidth : 380;
-    if (cw < 420) return 380;
-    if (cw > 760) return 720;
-    return Math.round(cw / 20) * 20;
+    var need = Math.max(560, 300 + Math.max(1, maxD || 1) * 140);
+    if (cw >= need) {
+      if (cw > 760) return Math.max(need, 720);
+      return Math.max(need, Math.round(cw / 20) * 20);
+    }
+    return need;
   }
 
   function layout(level) {
@@ -149,7 +153,7 @@
         })
         .concat([outs.length])
     );
-    var W = boardW();
+    var W = boardW(maxD);
     var H = Math.max(260, maxN * 100 + 56);
     var leftX = 52;
     var rightPad = 78;
@@ -345,8 +349,15 @@
       }
     });
 
-    $('svg').setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    $('svg').innerHTML = wires + flows + nodes;
+    var svg = $('svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.style.width = W + 'px';
+    svg.style.height = 'auto';
+    svg.innerHTML = wires + flows + nodes;
+    var board = $('board');
+    if (board) {
+      board.classList.toggle('scroll-x', W > board.clientWidth + 4);
+    }
     return v;
   }
 
