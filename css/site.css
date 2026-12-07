@@ -2439,6 +2439,11 @@ body[data-game="bit-merge"] .bm-main {
   gap: 10px;
 }
 
+.bm-trow > div:first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
 .bm-lab {
   color: var(--ink-soft);
   font-size: 14px;
@@ -2450,11 +2455,16 @@ body[data-game="bit-merge"] .bm-main {
 }
 
 .bm-ticket .order.bin {
-  font: 700 clamp(28px, 8.6vw, 44px)/1.1 var(--mono);
+  font: 700 clamp(16px, 4.6vw, 26px)/1.15 var(--mono);
+  letter-spacing: 0.02em;
   margin-top: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
 }
 
 .bm-next {
+  flex: 0 0 auto;
   text-align: right;
 }
 
@@ -2468,7 +2478,9 @@ body[data-game="bit-merge"] .bm-main {
 }
 
 .bm-next div.bin {
-  font: 500 18px var(--mono);
+  font: 500 14px var(--mono);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 .bm-reg {
@@ -4148,7 +4160,11 @@ body[data-game="logic-heist"] .tips h2 {
   }
 
   .bm-ticket .order.bin {
-    font-size: clamp(34px, 3.6vw, 52px);
+    font-size: clamp(22px, 2.4vw, 32px);
+  }
+
+  .bm-next div.bin {
+    font-size: 16px;
   }
 
   .bm-board .tile .v {
