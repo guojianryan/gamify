@@ -44,15 +44,15 @@
     sel = new Set();
     closeOv();
     render();
-    setMsg('Tap tiles to add them up.');
+    setMsg('Tap one tile per set bit (9 → 8 + 1).');
   }
 
-  function sum() {
-    var total = 0;
-    sel.forEach(function (i) {
-      total += state.tiles[i];
-    });
-    return total;
+  function selected() {
+    return Array.from(sel);
+  }
+
+  function cover() {
+    return L.bitCover(state.tiles, selected());
   }
 
   function render(fresh, merged) {
@@ -60,7 +60,8 @@
     merged = merged || [];
     var lv = L.LEVELS[state.level];
     var b = bits();
-    var s = sum();
+    var c = cover();
+    var bitsOn = c.overlap ? 0 : c.bits;
 
     $('lvNum').textContent = 'Level ' + (state.level + 1);
     $('lvName').textContent = lv.name;
@@ -85,31 +86,38 @@
     reg.style.setProperty('--n', String(b));
     reg.innerHTML = Array.from({ length: b }, function (_, k) {
       var p = Math.pow(2, b - 1 - k);
-      var on = s & p;
+      var on = bitsOn & p;
       var want = state.order & p;
-      var cls = on ? 'on ' + (want ? 'ok' : 'no') : '';
-      if (!on && want && state.level < 3) cls += (cls ? ' ' : '') + 'want';
+      var cls = '';
+      if (c.overlap && sel.size) cls = 'on no';
+      else if (on) cls = 'on ' + (want ? 'ok' : 'no');
+      if (!on && want && !c.overlap && state.level < 3) cls += (cls ? ' ' : '') + 'want';
       return '<div class="' + cls.trim() + '">' + p + '</div>';
     }).join('');
 
-    $('ticket').classList.toggle('hit', s === state.order);
+    var exact = L.matchesOrder(state.tiles, selected(), state.order);
+    $('ticket').classList.toggle('hit', exact);
     var eq = $('eq');
-    eq.classList.toggle('over', s > state.order);
+    var stray = !c.overlap && !!(c.bits & ~state.order);
+    eq.classList.toggle('over', c.overlap || stray);
     if (sel.size) {
-      var parts = Array.from(sel)
+      var parts = selected()
         .map(function (i) {
           return state.tiles[i];
         })
-        .sort(function (a, c) {
-          return c - a;
+        .sort(function (a, d) {
+          return d - a;
         });
+      var note = '';
+      if (c.overlap) note = '  (duplicate bit — merge equals first)';
+      else if (stray) note = '  (bit not in order)';
       eq.textContent =
-        s +
+        (c.overlap ? parts.reduce(function (a, v) { return a + v; }, 0) : c.bits) +
         ' = ' +
         parts.join(' + ') +
         ' = ' +
-        L.toBin(s, b) +
-        (s > state.order ? '  (too much)' : '');
+        L.toBin(c.overlap ? parts.reduce(function (a, v) { return a + v; }, 0) : c.bits, b) +
+        note;
     } else {
       eq.textContent = '';
     }
@@ -170,7 +178,7 @@
     state.nextO = L.makeOrder(state.tiles, bits(), state.order);
     render(spawned.placed);
     $('eq').innerHTML = '<span class="fly">+' + gain + '</span>';
-    setMsg(perfect ? 'Perfect: one tile per bit!' : 'Done. Merge tiles for a combo.');
+    setMsg(perfect ? 'Cleared — one tile per bit.' : 'Cleared.');
     if (state.score > best) {
       best = state.score;
       L.writeBest(window.localStorage, best);
@@ -182,12 +190,12 @@
     if (!state.tiles[i]) return;
     if (sel.has(i)) sel.delete(i);
     else sel.add(i);
-    var s = sum();
-    if (s === state.order) {
+    if (L.matchesOrder(state.tiles, selected(), state.order)) {
       complete();
       return;
     }
-    if (s > state.order) {
+    var c = cover();
+    if (c.overlap || (c.bits & ~state.order)) {
       $('ticket').classList.remove('shake');
       void $('ticket').offsetWidth;
       $('ticket').classList.add('shake');
@@ -319,10 +327,10 @@
       ' · best ' +
       best +
       '</p>' +
-      '<ul><li>Each order is a number. Tap tiles whose values add up to it.</li>' +
+      '<ul><li>Each order is a number. Tap the power-of-two tiles for its bits — 9 needs 8 and 1, not 4+4+1.</li>' +
       '<li>The register lights each bit you\'ve filled: green if the order needs it, red if not.</li>' +
-      '<li>One tile per bit is <b>perfect</b> and raises your combo by ×0.25.</li>' +
-      '<li>Swipe to slide tiles and merge equal pairs (32 + 32 → 64), so big orders take fewer taps.</li></ul>' +
+      '<li>Duplicate bits do not count. Swipe to merge equals (4+4 → 8) to build the tile you need.</li>' +
+      '<li>One tile per set bit clears the order and raises your combo by ×0.25.</li></ul>' +
       levelList() +
       '<div class="row"><button type="button" class="go" id="res">Resume</button>' +
       '<button type="button" id="rst">Restart level</button></div>';

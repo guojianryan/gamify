@@ -1,5 +1,5 @@
-// Pure rules for Bit Merge: fill an order by tapping power-of-two tiles,
-// and swipe to slide/merge equals (2048-style) within the current bit width.
+// Pure rules for Bit Merge: fill an order with one power-of-two tile per set bit
+// (9 → 8+1), and swipe to merge equals (2048-style) within the current bit width.
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) {
@@ -88,60 +88,95 @@
     return { tiles: next, placed: placed };
   }
 
-  function makeOrder(tiles, bitWidth, exclude, random) {
-    var occ = tiles.map(function (v, i) {
-      return v ? i : -1;
-    }).filter(function (i) {
-      return i >= 0;
-    });
-    var max = Math.pow(2, bitWidth) - 1;
-    var attempt;
-    for (attempt = 0; attempt < 80; attempt += 1) {
-      var shuffled = occ.slice().sort(function () {
-        var r = typeof random === 'function' ? random() : Math.random();
-        return r - 0.5;
-      });
-      var k = Math.min(occ.length, 2 + Math.floor((typeof random === 'function' ? random() : Math.random()) * 3));
-      var sum = 0;
-      var j;
-      for (j = 0; j < k; j += 1) sum += tiles[shuffled[j]];
-      if (sum > 0 && sum <= max && sum !== exclude && (occ.length < 2 || k > 1)) {
-        return sum;
+  // Bit-cover of selected power-of-two tiles. Overlap means two tiles share a bit
+  // (e.g. 4+4) — that is not a valid binary fill.
+  function bitCover(tiles, indices) {
+    var bits = 0;
+    var overlap = false;
+    var i;
+    for (i = 0; i < indices.length; i += 1) {
+      var v = tiles[indices[i]];
+      if (!v) continue;
+      if (v & (v - 1)) {
+        overlap = true;
+        continue;
       }
+      if (bits & v) overlap = true;
+      bits |= v;
     }
-    return occ.length ? tiles[occ[0]] : 1;
+    return { bits: bits, overlap: overlap };
   }
 
-  // Smallest subset of occupied tile indices that sums to target.
-  function solve(tiles, target) {
-    var occ = tiles.map(function (v, i) {
-      return v ? i : -1;
-    }).filter(function (i) {
-      return i >= 0;
+  function matchesOrder(tiles, indices, order) {
+    var cover = bitCover(tiles, indices);
+    return !cover.overlap && cover.bits === order;
+  }
+
+  // Order = OR of distinct available tile values (one tile per bit). Never sum
+  // duplicates — 4+4 must merge to 8 before an order can ask for bit 8.
+  function makeOrder(tiles, bitWidth, exclude, random) {
+    var byVal = {};
+    tiles.forEach(function (v, i) {
+      if (!v) return;
+      if (!byVal[v]) byVal[v] = [];
+      byVal[v].push(i);
     });
-    var bestMask = null;
-    var bestCount = 99;
-    var m;
-    for (m = 1; m < (1 << occ.length); m += 1) {
-      var sum = 0;
-      var count = 0;
+    var vals = Object.keys(byVal)
+      .map(Number)
+      .sort(function (a, b) {
+        return b - a;
+      });
+    if (!vals.length) return 1;
+    var max = Math.pow(2, bitWidth) - 1;
+    var rand = function () {
+      return typeof random === 'function' ? random() : Math.random();
+    };
+    var attempt;
+    for (attempt = 0; attempt < 80; attempt += 1) {
+      var shuffled = vals.slice().sort(function () {
+        return rand() - 0.5;
+      });
+      var k = Math.min(
+        vals.length,
+        Math.max(1, 2 + Math.floor(rand() * 3))
+      );
+      if (vals.length >= 2) k = Math.max(2, Math.min(k, vals.length));
+      var order = 0;
       var j;
-      for (j = 0; j < occ.length; j += 1) {
-        if ((m >> j) & 1) {
-          sum += tiles[occ[j]];
-          count += 1;
-          if (sum > target) break;
-        }
-      }
-      if (sum === target && count < bestCount) {
-        bestCount = count;
-        bestMask = m;
+      for (j = 0; j < k; j += 1) order |= shuffled[j];
+      if (
+        order > 0 &&
+        order <= max &&
+        order !== exclude &&
+        (vals.length < 2 || k > 1) &&
+        solve(tiles, order)
+      ) {
+        return order;
       }
     }
-    if (bestMask === null) return null;
-    return occ.filter(function (_, j) {
-      return (bestMask >> j) & 1;
-    });
+    return vals[0];
+  }
+
+  // One tile per set bit in target (powers of two only).
+  function solve(tiles, target) {
+    var result = [];
+    var taken = Object.create(null);
+    var p;
+    for (p = 1; p <= target; p <<= 1) {
+      if (!(target & p)) continue;
+      var found = -1;
+      var i;
+      for (i = 0; i < tiles.length; i += 1) {
+        if (tiles[i] === p && !taken[i]) {
+          found = i;
+          break;
+        }
+      }
+      if (found < 0) return null;
+      taken[found] = true;
+      result.push(found);
+    }
+    return result;
   }
 
   function line(k, dir) {
@@ -269,6 +304,8 @@
     empties: empties,
     spawn: spawn,
     spawnValue: spawnValue,
+    bitCover: bitCover,
+    matchesOrder: matchesOrder,
     makeOrder: makeOrder,
     solve: solve,
     line: line,
