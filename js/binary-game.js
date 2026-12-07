@@ -45,6 +45,8 @@
 
   function bind() {
     document.getElementById('setup-form').addEventListener('submit', onStart);
+    document.getElementById('skip-warmup').addEventListener('click', onSkipWarmup);
+    document.getElementById('skip-warmup-play').addEventListener('click', onSkipWarmup);
     document.getElementById('pause').addEventListener('click', function () {
       if (state.status === 'playing') onPause();
       else onResume();
@@ -106,6 +108,24 @@
     applyEvents(started.events);
     render();
     focusSelected();
+  }
+
+  function onSkipWarmup() {
+    clearHolds();
+    hideMoment();
+    stopClock();
+    stopRaceClock();
+    var offered = logic.offerRace(state);
+    if (!offered.events.length) return;
+    state = offered.state;
+    selectedId = null;
+    warnedFull = false;
+    menuOpen = false;
+    document.getElementById('menu-panel').hidden = true;
+    document.getElementById('menu-toggle').setAttribute('aria-expanded', 'false');
+    document.getElementById('board').replaceChildren();
+    applyEvents(offered.events);
+    render();
   }
 
   function onPause() {
@@ -650,6 +670,15 @@
     }
     document.getElementById('pressure').textContent = pressureText();
     document.getElementById('start').textContent = state.status === 'over' ? 'Play again' : 'Start';
+    var skipSetup = document.getElementById('skip-warmup');
+    var skipPlay = document.getElementById('skip-warmup-play');
+    if (skipSetup) skipSetup.hidden = state.status !== 'ready' && state.status !== 'over';
+    if (skipPlay) {
+      skipPlay.hidden = !(
+        !state.racing &&
+        (state.status === 'playing' || state.status === 'paused')
+      );
+    }
   }
 
   function renderResults() {
@@ -705,7 +734,11 @@
   }
 
   function pressureText() {
-    if (state.status === 'choose') return 'Warm-up done. Pick a time.';
+    if (state.status === 'choose') {
+      return state.cleanRows >= logic.WARMUP_ROWS
+        ? 'Warm-up done. Pick a time.'
+        : 'Pick a time to start the race.';
+    }
     if (state.status !== 'playing') return '';
     if (state.guide) return 'One row. Tap the marked bits.';
     var open = logic.MAX_ROWS - state.rows.length;
@@ -747,7 +780,22 @@
     }
     if (chose) {
       stopClock();
-      announce('Warm-up done. Pick 1 minute, 2 minutes, or 5 minutes.');
+      var skipped = events.some(function (event) {
+        return event.type === 'choose' && event.skipped;
+      });
+      announce(
+        skipped
+          ? 'Warm-up skipped. Pick 1 minute, 2 minutes, or 5 minutes.'
+          : 'Warm-up done. Pick 1 minute, 2 minutes, or 5 minutes.'
+      );
+      var chooseKicker = document.getElementById('choose-kicker');
+      var chooseLead = document.getElementById('choose-lead');
+      if (chooseKicker) chooseKicker.textContent = skipped ? 'Skip warm-up' : 'After warm-up';
+      if (chooseLead) {
+        chooseLead.textContent = skipped
+          ? 'Jump straight into a timed race. A faster row is worth more. The score starts at zero.'
+          : 'Score as many points as you can. A faster row is worth more. The score starts over at zero.';
+      }
     }
     if (raceLimit) {
       bestAtStart = (state.highScores && state.highScores[raceLimit]) || 0;

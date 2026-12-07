@@ -447,6 +447,36 @@
     return spawnRow(fresh, rng || Math.random, now);
   }
 
+  // Jump from ready, warm-up play/pause, or a finished round to the race picker.
+  function offerRace(state) {
+    if (!state) return { state: state, events: [] };
+    // Mid-race: do not abandon a timed run. Finished races (status over) may re-pick.
+    if (state.racing && state.status !== 'over') {
+      return { state: state, events: [] };
+    }
+    if (
+      state.status !== 'ready' &&
+      state.status !== 'playing' &&
+      state.status !== 'paused' &&
+      state.status !== 'over'
+    ) {
+      return { state: state, events: [] };
+    }
+    var next = copyState(state, {
+      status: 'choose',
+      choosing: true,
+      racing: false,
+      rows: [],
+      guide: false,
+      pauseStarted: null,
+      endedBy: ''
+    });
+    return {
+      state: next,
+      events: [{ type: 'choose', skipped: true }]
+    };
+  }
+
   function beginRace(state, limitSec, rng, now) {
     var limit = limitSec | 0;
     if (TIME_LIMITS.indexOf(limit) < 0) return { state: state, events: [] };
@@ -681,6 +711,7 @@
     GUIDE_VALUE: GUIDE_VALUE,
     createGame: createGame,
     startGame: startGame,
+    offerRace: offerRace,
     beginRace: beginRace,
     finishRace: finishRace,
     spawnRow: spawnRow,

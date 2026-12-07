@@ -153,6 +153,33 @@ test('a wrong bit stays up with the working, then one retry scores half', () => 
   assert.equal(L.weakSpotText(early.state.misses), 'Weak spots: 128s and 1s');
 });
 
+test('offerRace skips warm-up and beginRace starts the timed run', () => {
+  const ready = L.offerRace(L.createGame());
+  assert.equal(ready.state.status, 'choose');
+  assert.equal(ready.state.choosing, true);
+  assert.equal(ready.state.racing, false);
+  assert.ok(ready.events.some((event) => event.type === 'choose' && event.skipped));
+
+  let warm = L.startGame(L.createGame(), () => 0.1, { now: 0 }).state;
+  assert.equal(warm.status, 'playing');
+  assert.equal(warm.racing, false);
+  const skipped = L.offerRace(warm);
+  assert.equal(skipped.state.status, 'choose');
+  assert.equal(skipped.state.rows.length, 0);
+  assert.ok(skipped.events.some((event) => event.type === 'choose' && event.skipped));
+
+  const race = L.beginRace(skipped.state, 60, () => 0.1, 0);
+  assert.equal(race.state.status, 'playing');
+  assert.equal(race.state.racing, true);
+  assert.equal(race.state.limitSec, 60);
+  assert.equal(L.offerRace(race.state).events.length, 0, 'cannot skip mid-race');
+
+  const done = L.finishRace(race.state);
+  const again = L.offerRace(done.state);
+  assert.equal(again.state.status, 'choose');
+  assert.equal(again.state.racing, false);
+});
+
 test('eight clean rows end warm-up, then a timed race keeps the faster score', () => {
   let now = 0;
   let state = L.startGame(L.createGame(), () => 0.1, { now }).state;
