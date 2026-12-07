@@ -50,14 +50,21 @@ test('bitCover rejects duplicate bits; matchesOrder requires exact cover', () =>
   assert.equal(L.matchesOrder(tiles, [3], 9), false);
 });
 
-test('makeOrder only asks for bits you already have as tiles', () => {
+test('canBuildOrder allows merge-up; makeOrder prefers orders that need a merge', () => {
   const tiles = [4, 4, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-  const order = L.makeOrder(tiles, 4, null, sequence([0.1, 0.2, 0.3, 0.4, 0.5]));
+  assert.equal(L.canBuildOrder(tiles, 9, 4), true);
+  assert.equal(L.solve(tiles, 9), null);
+  assert.equal(L.canBuildOrder(tiles, 8, 4), true);
+  assert.equal(L.canBuildOrder([2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 8, 4), false);
+
+  const order = L.makeOrder(tiles, 4, null, sequence([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]));
   assert.ok(order >= 1 && order <= 15);
-  assert.ok(L.solve(tiles, order), 'order must be bit-cover solvable');
-  assert.notEqual(order, 9, 'cannot ask for 9 without an 8 tile');
+  assert.ok(L.canBuildOrder(tiles, order, 4), 'order must be reachable by merging');
+  assert.equal(L.solve(tiles, order), null, 'with 4+4+1, prefer an order that still needs a merge');
+
+  // Every power already on the board: fall back to an immediately solvable order.
   const rich = [8, 4, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-  const again = L.makeOrder(rich, 4, null, sequence([0.9, 0.1, 0.2, 0.3, 0.4]));
+  const again = L.makeOrder(rich, 4, null, sequence([0.9, 0.1, 0.2, 0.3, 0.4, 0.5]));
   assert.ok(again >= 1 && again <= 15);
   assert.ok(L.solve(rich, again));
 });
@@ -102,11 +109,11 @@ test('scoring rewards denser orders and perfect clears', () => {
   assert.equal(L.nextCombo(2, false), 1);
 });
 
-test('createLevel starts with seven tiles and a solvable order', () => {
+test('createLevel starts with seven tiles and a merge-reachable order', () => {
   const level = L.createLevel(0, sequence([0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]));
   assert.equal(level.level, 0);
   assert.equal(level.tiles.filter(Boolean).length, 7);
-  assert.ok(L.solve(level.tiles, level.order));
+  assert.ok(L.canBuildOrder(level.tiles, level.order, 4));
   assert.equal(level.skips, 3);
   assert.equal(level.done, 0);
 });
