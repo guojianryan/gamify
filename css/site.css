@@ -121,7 +121,9 @@ input {
 
 .mast nav {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px 16px;
   font-family: var(--mono);
   font-size: 0.85rem;
 }
@@ -442,7 +444,7 @@ a.button.secondary {
 
 body[data-game="binary"] .ruler {
   margin: 0 0 8px;
-  color: var(--sheet);
+  color: var(--ink-soft);
   font-size: 1.05rem;
   font-weight: 600;
 }
@@ -469,7 +471,7 @@ body[data-game="binary"] .ruler .eq {
 body[data-game="binary"] .setup {
   display: block;
   padding: 22px 28px 20px;
-  border-bottom: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--line);
 }
 
 body[data-game="binary"] .setup h1 {
@@ -593,7 +595,7 @@ button.bit:not(:disabled):hover {
 
 .sum.exact,
 .left.exact {
-  color: var(--moss-ink);
+  color: var(--moss);
 }
 
 .sum.over {
@@ -891,12 +893,13 @@ body[data-game="binary"] .pace-name.clock {
 .pip {
   width: 8px;
   height: 8px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--line);
   background: transparent;
 }
 
 .pip.on {
-  background: var(--ink);
+  background: var(--moss);
+  border-color: var(--moss);
 }
 
 .gain {
@@ -963,7 +966,12 @@ body[data-game="binary"] .pace-name.clock {
 }
 
 body[data-game="binary"] .shell {
+  max-width: 920px;
   margin-top: 12px;
+}
+
+body[data-game="binary"] .mast a[aria-current="page"] {
+  color: var(--moss);
 }
 
 body[data-game="binary"] .play-layout {
@@ -1550,7 +1558,7 @@ body.keypad-open {
 
 .unlock-track {
   height: 8px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--line);
   background: #2a2622;
   overflow: hidden;
   margin-bottom: 6px;

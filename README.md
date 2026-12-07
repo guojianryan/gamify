@@ -8,7 +8,7 @@ Open it with any static server:
 python3 -m http.server 8000
 ```
 
-Then visit `/`, `/binary/` (Bit Merge), `/hex/` (Hex Defender), and `/gates/` (Logic Heist).
+Then visit `/`, `/binary/` (Bit Merge), `/drill/` (Binary Drill), `/hex/` (Hex Defender), and `/gates/` (Logic Heist).
 
 ## Bit Merge
 
@@ -23,6 +23,19 @@ The rules live in `js/bit-merge-logic.js` and do not touch the page:
 
 ```bash
 node --test test/bit-merge-logic.test.js
+```
+
+## Binary Drill
+
+The original 8-bit conversion race. Set bits for a decimal, or type the decimal for a fixed byte, before the column fills.
+
+- Warm-up grows from 15 → 63 → 255, then pick a 1, 2, or 5 minute timed race.
+- Faster clears score more. A miss stays visible long enough to read, with one retry for half points.
+- Best scores per race length stay in this browser.
+- Lives at `/drill/` so Bit Merge keeps `/binary/`.
+
+```bash
+node --test test/binary-logic.test.js
 ```
 
 ## Hex Defender
