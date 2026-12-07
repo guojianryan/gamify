@@ -3545,17 +3545,26 @@ body[data-game="logic-heist"] .tips h2 {
   -webkit-user-select: none;
 }
 
+.lh-board .w-under {
+  fill: none;
+  stroke: #070c0a;
+  stroke-width: 7.5;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
 .lh-board .w {
   fill: none;
-  stroke: #34463e;
-  stroke-width: 3.5;
+  stroke: #3d5449;
+  stroke-width: 2.6;
   stroke-linecap: round;
   transition: stroke 0.2s;
 }
 
 .lh-board .w.on {
   stroke: var(--lh-sig);
-  filter: drop-shadow(0 0 4px #a6ff4d99);
+  stroke-width: 3.1;
+  filter: drop-shadow(0 0 5px #a6ff4d99);
 }
 
 .lh-board .flow {
@@ -3565,6 +3574,7 @@ body[data-game="logic-heist"] .tips h2 {
   stroke-dasharray: 3 14;
   animation: lh-flow 0.7s linear infinite;
   opacity: 0.9;
+  pointer-events: none;
 }
 
 @keyframes lh-flow {
