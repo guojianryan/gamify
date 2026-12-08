@@ -11,7 +11,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  // SHA-256("gsisict")
+  // SHA-256 of the shared class password (plaintext is not stored here).
   var PASS_HASH =
     '967bfea313154dfde026e22bda012ad3ca4a015949a17531db1f39c2688eb00f';
   var STORAGE_KEY = 'gamify.gate';
