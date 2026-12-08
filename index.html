@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gamify — lesson games</title>
-  <meta name="description" content="Gamify is a home for class games: Bit Merge, Binary Drill, Bit Match, Hex Defender, and Logic Heist.">
+  <meta name="description" content="Gamify is a class arcade for computing lessons: number systems, hex drills, and logic gates — Bit Merge, Binary Drill, Bit Match, Hex Defender, and Logic Heist.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="Gamify">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=44">
-  <script src="js/gate.js?v=44"></script>
+  <link rel="stylesheet" href="css/site.css?v=48">
+  <script src="js/gate.js?v=48"></script>
 </head>
 <body>
-  <a class="skip" href="#try">Skip to the try-it board</a>
+  <a class="skip" href="#bench">Skip to the games</a>
   <div class="shell">
     <header class="mast">
       <a class="brand" href="./">Gamify</a>
@@ -32,42 +32,30 @@
       <section class="hero">
         <div>
           <p class="kicker">Lesson arcade</p>
-          <h1>Make binary <em>a reflex.</em></h1>
-          <p class="deck">A home for class games. Merge power-of-two tiles, race an 8-bit drill, match values across number systems, defend a hex core, or crack Logic Heist vaults.</p>
+          <h1>Computing concepts, <em>as games.</em></h1>
+          <p class="deck">A class arcade for more than number drills — place values and hex, memory pairs across systems, and Boolean vaults with real gates.</p>
           <div class="actions">
-            <a class="button" href="binary/">Play Bit Merge</a>
-            <a class="button secondary" href="drill/">Binary Drill</a>
+            <a class="button" href="#bench">Browse the bench</a>
+            <a class="button secondary" href="gates/">Logic Heist</a>
           </div>
           <p id="landing-best" class="best-line" hidden></p>
         </div>
 
-        <div class="appliance" id="try">
-          <p class="kicker">Try one order</p>
-          <div class="demo-order">
-            <span class="lab">Order</span>
-            <strong id="demo-target" class="serif">13</strong>
-          </div>
-          <div class="demo-board" id="demo-board"></div>
-          <p id="demo-note">Tap tiles that add up to the order.</p>
-          <button type="button" class="button secondary" id="demo-next">Next order</button>
+        <div class="appliance landing-lessons" id="try" aria-label="Lessons on the bench">
+          <p class="kicker">On this site</p>
+          <ul class="lesson-strip">
+            <li><a href="binary/"><span class="lab">01</span><strong>Bit Merge</strong><span>Powers of two</span></a></li>
+            <li><a href="drill/"><span class="lab">02</span><strong>Binary Drill</strong><span>Conversion race</span></a></li>
+            <li><a href="match/"><span class="lab">03</span><strong>Bit Match</strong><span>Bin · Dec · Hex</span></a></li>
+            <li><a href="hex/"><span class="lab">04</span><strong>Hex Defender</strong><span>Tower defence</span></a></li>
+            <li><a href="gates/"><span class="lab">05</span><strong>Logic Heist</strong><span>AND · OR · XOR</span></a></li>
+          </ul>
         </div>
       </section>
 
-      <section class="section" id="worked">
-        <h2>13, as powers of two</h2>
-        <p>Start with the largest tile that still fits. 8 fits, and 5 is left. Then 4, then 1: <strong>8 + 4 + 1 = 13</strong>. That is also <span class="mono">1101</span> in four bits.</p>
-        <div class="demo-board static" aria-label="Tiles 8, 4, and 1 selected for order 13">
-          <div class="demo-tile on" style="background:#7a4330"><span class="v">8</span><span class="b">1000</span></div>
-          <div class="demo-tile on" style="background:#5c3a2b"><span class="v">4</span><span class="b">0100</span></div>
-          <div class="demo-tile" style="background:#3a2d25"><span class="v">2</span><span class="b">0010</span></div>
-          <div class="demo-tile on" style="background:#2a2622"><span class="v">1</span><span class="b">0001</span></div>
-        </div>
-        <p class="caption">Merge two equal tiles with a swipe and they become the next place value. 4 + 4 becomes 8.</p>
-      </section>
-
-      <section class="section" aria-labelledby="bench-title">
+      <section class="section" aria-labelledby="bench-title" id="bench">
         <h2 id="bench-title">On the bench</h2>
-        <p>Each game gets its own page. Five are ready to play.</p>
+        <p>Each lesson is its own page. Five are ready to play.</p>
         <ol class="bench">
           <li>
             <span class="index">01</span>
@@ -120,32 +108,60 @@
         </ol>
       </section>
 
+      <section class="section" id="sample">
+        <h2>A Bit Merge sample</h2>
+        <p>One lesson on the bench teaches place values with tiles. Try a short order here, then open the full game.</p>
+        <div class="sample-row">
+          <div class="appliance sample-board" id="sample-try">
+            <p class="kicker">Try one order</p>
+            <div class="demo-order">
+              <span class="lab">Order</span>
+              <strong id="demo-target" class="serif">13</strong>
+            </div>
+            <div class="demo-board" id="demo-board"></div>
+            <p id="demo-note">Tap tiles that add up to the order.</p>
+            <button type="button" class="button secondary" id="demo-next">Next order</button>
+          </div>
+          <div class="sample-note">
+            <p>Start with the largest tile that still fits. For 13: <strong>8 + 4 + 1</strong>, also <span class="mono">1101</span> in four bits.</p>
+            <div class="demo-board static" aria-label="Tiles 8, 4, and 1 selected for order 13">
+              <div class="demo-tile on" style="background:#7a4330"><span class="v">8</span><span class="b">1000</span></div>
+              <div class="demo-tile on" style="background:#5c3a2b"><span class="v">4</span><span class="b">0100</span></div>
+              <div class="demo-tile" style="background:#3a2d25"><span class="v">2</span><span class="b">0010</span></div>
+              <div class="demo-tile on" style="background:#2a2622"><span class="v">1</span><span class="b">0001</span></div>
+            </div>
+            <p class="caption">Merge equals with a swipe in the full game: 4 + 4 becomes 8.</p>
+            <p><a class="button" href="binary/">Open Bit Merge</a></p>
+          </div>
+        </div>
+      </section>
+
       <section class="section rules" id="rules">
-        <h2>How a level works</h2>
+        <h2>How this arcade works</h2>
         <ol class="steps">
           <li>
-            <strong>Read the order</strong>
-            A number (or binary, later) sits on the ticket. Tap tiles that add up to it. The register shows which bits you have filled.
+            <strong>Pick a lesson</strong>
+            Number systems, hex defence, or Boolean vaults — each game is a separate page with its own rules.
           </li>
           <li>
-            <strong>Merge to build bits</strong>
-            Orders often ask for a bit that is not on the board yet. Swipe equals to merge into the next power of two, then tap.
+            <strong>Play in the browser</strong>
+            No install. Scores and stars stay on this device unless you clear site data.
           </li>
           <li>
-            <strong>Clear fifteen</strong>
-            Fifteen perfect-or-not orders finish a level. Perfect clears (one tile per bit) raise the combo. Then unlock six bits, a byte, and reverse binary.
+            <strong>Use it in class</strong>
+            Unlock with the shared password, then let students rotate through the bench.
           </li>
         </ol>
       </section>
     </main>
 
     <footer class="colophon">
-      <p>Place values: 128, 64, 32, 16, 8, 4, 2, 1. A tile is one of those powers of two.</p>
+      <p>Gamify is a lesson arcade for computing class — not only binary drills.</p>
       <p>Scores stay in this browser.</p>
     </footer>
   </div>
-  <noscript>The try-it board and the games need JavaScript. The worked example above still shows how 13 is written as powers of two.</noscript>
+  <noscript>The sample board and the games need JavaScript.</noscript>
   <script src="js/bit-merge-logic.js"></script>
-  <script src="js/landing.js"></script>
+  <script src="js/landing.js?v=48"></script>
 </body>
 </html>

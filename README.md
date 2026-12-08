@@ -1,6 +1,6 @@
 # Gamify
 
-Lesson games for class. The landing page is the bench. Each game has its own page.
+A class lesson arcade — number systems, hex drills, and logic gates. The landing page is the bench. Each game has its own page.
 
 Open it with any static server:
 
