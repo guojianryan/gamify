@@ -4,164 +4,206 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gamify — lesson games</title>
-  <meta name="description" content="Gamify is a class arcade for computing lessons: number systems, hex drills, and logic gates — Bit Merge, Binary Drill, Bit Match, Hex Defender, and Logic Heist.">
+  <meta name="description" content="Gamify is a class arcade for computing: place values, hex defence, memory across number systems, and Boolean logic gates.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="Gamify">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=48">
-  <script src="js/gate.js?v=48"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=JetBrains+Mono:wght@500;700&family=Source+Sans+3:wght@400;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css?v=49">
+  <script src="js/gate.js?v=49"></script>
 </head>
-<body>
-  <a class="skip" href="#bench">Skip to the games</a>
-  <div class="shell">
-    <header class="mast">
-      <a class="brand" href="./">Gamify</a>
-      <nav aria-label="Lessons">
-        <a href="binary/">Bit Merge</a>
-        <a href="drill/">Binary Drill</a>
-        <a href="match/">Bit Match</a>
-        <a href="hex/">Hex Defender</a>
-        <a href="gates/">Logic Heist</a>
-      </nav>
+<body class="home">
+  <a class="skip" href="#lessons">Skip to lessons</a>
+
+  <div class="home-frame">
+    <header class="home-mast">
+      <a class="home-mark" href="./" aria-current="page">Gamify</a>
+      <a class="home-mast-link" href="#lessons">Lessons</a>
     </header>
 
     <main>
-      <section class="hero">
-        <div>
-          <p class="kicker">Lesson arcade</p>
-          <h1>Computing concepts, <em>as games.</em></h1>
-          <p class="deck">A class arcade for more than number drills — place values and hex, memory pairs across systems, and Boolean vaults with real gates.</p>
-          <div class="actions">
-            <a class="button" href="#bench">Browse the bench</a>
-            <a class="button secondary" href="gates/">Logic Heist</a>
+      <section class="home-hero" aria-labelledby="home-brand">
+        <div class="home-hero-bleed" aria-hidden="true">
+          <svg class="home-lattice" viewBox="0 0 960 640" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="wire" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#7fb58a"/>
+                <stop offset="55%" stop-color="#d4614a"/>
+                <stop offset="100%" stop-color="#efe8dd" stop-opacity=".35"/>
+              </linearGradient>
+              <radialGradient id="core" cx="70%" cy="40%" r="65%">
+                <stop offset="0%" stop-color="#3a2d25"/>
+                <stop offset="100%" stop-color="#151311" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="veil" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#151311" stop-opacity=".92"/>
+                <stop offset="42%" stop-color="#151311" stop-opacity=".55"/>
+                <stop offset="100%" stop-color="#151311" stop-opacity=".12"/>
+              </linearGradient>
+            </defs>
+            <rect width="960" height="640" fill="url(#core)"/>
+            <g class="lattice-grid" stroke="url(#wire)" stroke-width="1.35" opacity=".5">
+              <path d="M420 40l90 52v104l-90 52-90-52V92z"/>
+              <path d="M600 40l90 52v104l-90 52-90-52V92z"/>
+              <path d="M780 40l90 52v104l-90 52-90-52V92z"/>
+              <path d="M510 196l90 52v104l-90 52-90-52V248z"/>
+              <path d="M690 196l90 52v104l-90 52-90-52V248z"/>
+              <path d="M870 196l90 52v104l-90 52-90-52V248z"/>
+              <path d="M600 352l90 52v104l-90 52-90-52V404z"/>
+              <path d="M780 352l90 52v104l-90 52-90-52V404z"/>
+              <path d="M690 508l90 52v104l-90 52-90-52V560z"/>
+            </g>
+            <g class="lattice-pulse" stroke="#efe8dd" stroke-width="1.7" fill="none">
+              <path d="M540 300h70"/>
+              <path d="M690 300h70"/>
+              <rect x="610" y="278" width="80" height="44" rx="7"/>
+              <text x="650" y="307" text-anchor="middle" fill="#7fb58a" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700">XOR</text>
+            </g>
+            <g class="lattice-bits" fill="#efe8dd" font-family="JetBrains Mono, monospace" font-size="20" font-weight="700">
+              <text x="490" y="120">1</text>
+              <text x="670" y="120">0</text>
+              <text x="850" y="120">A</text>
+              <text x="580" y="276">F</text>
+              <text x="760" y="276">3</text>
+              <text x="670" y="430">7E</text>
+            </g>
+            <rect width="960" height="640" fill="url(#veil)"/>
+          </svg>
+        </div>
+        <div class="home-hero-copy">
+          <p class="home-kicker">Class arcade · computing</p>
+          <h1 id="home-brand" class="home-brand">Gamify</h1>
+          <p class="home-lede">Play the lesson — bits, hex, and Boolean gates.</p>
+          <div class="home-cta">
+            <a class="button" href="gates/">Play Logic Heist</a>
+            <a class="button secondary" href="match/">Play Bit Match</a>
           </div>
-          <p id="landing-best" class="best-line" hidden></p>
-        </div>
-
-        <div class="appliance landing-lessons" id="try" aria-label="Lessons on the bench">
-          <p class="kicker">On this site</p>
-          <ul class="lesson-strip">
-            <li><a href="binary/"><span class="lab">01</span><strong>Bit Merge</strong><span>Powers of two</span></a></li>
-            <li><a href="drill/"><span class="lab">02</span><strong>Binary Drill</strong><span>Conversion race</span></a></li>
-            <li><a href="match/"><span class="lab">03</span><strong>Bit Match</strong><span>Bin · Dec · Hex</span></a></li>
-            <li><a href="hex/"><span class="lab">04</span><strong>Hex Defender</strong><span>Tower defence</span></a></li>
-            <li><a href="gates/"><span class="lab">05</span><strong>Logic Heist</strong><span>AND · OR · XOR</span></a></li>
-          </ul>
+          <p id="landing-best" class="best-line home-best" hidden></p>
         </div>
       </section>
 
-      <section class="section" aria-labelledby="bench-title" id="bench">
-        <h2 id="bench-title">On the bench</h2>
-        <p>Each lesson is its own page. Five are ready to play.</p>
-        <ol class="bench">
-          <li>
-            <span class="index">01</span>
-            <div>
-              <h3><a href="binary/">Bit Merge</a></h3>
-              <p>Power-of-two tiles, an order ticket, and a register that lights each bit.</p>
+      <section class="home-lessons" id="lessons" aria-labelledby="lessons-title">
+        <header class="home-lessons-head">
+          <h2 id="lessons-title">Five lessons</h2>
+          <p>Each page is a different kind of practice. Pick one — the list lives here once.</p>
+        </header>
+
+        <article class="home-lesson" data-tone="merge">
+          <div class="home-lesson-art" aria-hidden="true">
+            <div class="motif motif-tiles">
+              <span>8</span><span>4</span><span>2</span><span>1</span>
             </div>
-            <a class="go" href="binary/">Play</a>
-          </li>
-          <li>
-            <span class="index">02</span>
-            <div>
-              <h3><a href="drill/">Binary Drill</a></h3>
-              <p>Set bits for a decimal, or type the total for a byte, before the column fills.</p>
+          </div>
+          <div class="home-lesson-body">
+            <p class="home-lesson-meta"><span>01</span> Place values</p>
+            <h3>Bit Merge</h3>
+            <p>Swipe equal powers of two, fill the order ticket, watch the register light.</p>
+            <a class="home-play" href="binary/">Play Bit Merge</a>
+          </div>
+        </article>
+
+        <article class="home-lesson invert" data-tone="drill">
+          <div class="home-lesson-art" aria-hidden="true">
+            <div class="motif motif-byte">
+              <span>1</span><span>0</span><span>1</span><span>1</span><span>0</span><span>0</span><span>1</span><span>0</span>
             </div>
-            <a class="go" href="drill/">Play</a>
-          </li>
-          <li>
-            <span class="index">03</span>
-            <div>
-              <h3><a href="match/">Bit Match</a></h3>
-              <p>Flip cards to pair the same value in binary, decimal, and hex.</p>
+          </div>
+          <div class="home-lesson-body">
+            <p class="home-lesson-meta"><span>02</span> Conversion race</p>
+            <h3>Binary Drill</h3>
+            <p>Set bits for a decimal, or type the total for a byte, before the column fills.</p>
+            <a class="home-play" href="drill/">Play Binary Drill</a>
+          </div>
+        </article>
+
+        <article class="home-lesson" data-tone="match">
+          <div class="home-lesson-art" aria-hidden="true">
+            <div class="motif motif-pair">
+              <span class="face">0x2A</span>
+              <span class="face soft">42</span>
             </div>
-            <a class="go" href="match/">Play</a>
-          </li>
-          <li>
-            <span class="index">04</span>
-            <div>
-              <h3><a href="hex/">Hex Defender</a></h3>
-              <p>Bugs march the path. Towers only slow them — type hex to zap before they breach the core.</p>
+          </div>
+          <div class="home-lesson-body">
+            <p class="home-lesson-meta"><span>03</span> Memory</p>
+            <h3>Bit Match</h3>
+            <p>Flip cards. Pair the same value across binary, decimal, and hex.</p>
+            <a class="home-play" href="match/">Play Bit Match</a>
+          </div>
+        </article>
+
+        <article class="home-lesson invert" data-tone="hex">
+          <div class="home-lesson-art" aria-hidden="true">
+            <div class="motif motif-hex">
+              <svg viewBox="0 0 120 110" aria-hidden="true">
+                <path d="M60 8l44 25v50L60 108 16 83V33z" fill="none" stroke="currentColor" stroke-width="3"/>
+                <circle cx="60" cy="55" r="10" fill="currentColor"/>
+              </svg>
+              <span>7E</span>
             </div>
-            <a class="go" href="hex/">Play</a>
-          </li>
-          <li>
-            <span class="index">05</span>
-            <div>
-              <h3><a href="gates/">Logic Heist</a></h3>
-              <p>Flip switches so the lock opens without tripping the alarm — or repair missing chips.</p>
+          </div>
+          <div class="home-lesson-body">
+            <p class="home-lesson-meta"><span>04</span> Hex defence</p>
+            <h3>Hex Defender</h3>
+            <p>Bugs walk the path. Towers slow them — typing hex is what clears the breach.</p>
+            <a class="home-play" href="hex/">Play Hex Defender</a>
+          </div>
+        </article>
+
+        <article class="home-lesson" data-tone="gates">
+          <div class="home-lesson-art" aria-hidden="true">
+            <div class="motif motif-gate">
+              <span>AND</span>
+              <span>OR</span>
+              <span>XOR</span>
+              <span>NOT</span>
             </div>
-            <a class="go" href="gates/">Play</a>
-          </li>
-          <li>
-            <span class="index">06</span>
-            <div>
-              <h3>Subnet masks</h3>
-              <p>A later page. Prefixes, masks, and the same place values.</p>
-            </div>
-            <span class="later">Later</span>
-          </li>
-        </ol>
+          </div>
+          <div class="home-lesson-body">
+            <p class="home-lesson-meta"><span>05</span> Boolean vaults</p>
+            <h3>Logic Heist</h3>
+            <p>Wire the lock open without tripping the alarm — or repair the missing chips.</p>
+            <a class="home-play" href="gates/">Play Logic Heist</a>
+          </div>
+        </article>
       </section>
 
-      <section class="section" id="sample">
-        <h2>A Bit Merge sample</h2>
-        <p>One lesson on the bench teaches place values with tiles. Try a short order here, then open the full game.</p>
-        <div class="sample-row">
-          <div class="appliance sample-board" id="sample-try">
-            <p class="kicker">Try one order</p>
-            <div class="demo-order">
-              <span class="lab">Order</span>
-              <strong id="demo-target" class="serif">13</strong>
-            </div>
-            <div class="demo-board" id="demo-board"></div>
-            <p id="demo-note">Tap tiles that add up to the order.</p>
+      <section class="home-try" id="try" aria-labelledby="try-title">
+        <div class="home-try-copy">
+          <p class="home-kicker">Warm-up</p>
+          <h2 id="try-title">Taste Bit Merge</h2>
+          <p>One short order. Tap tiles that add to the target — then open the full board when you want merges and levels.</p>
+          <p class="home-try-math">For 13: <strong>8 + 4 + 1</strong> · <span class="mono">1101</span></p>
+        </div>
+        <div class="home-try-board appliance">
+          <div class="demo-order">
+            <span class="lab">Order</span>
+            <strong id="demo-target" class="serif">13</strong>
+          </div>
+          <div class="demo-board" id="demo-board"></div>
+          <p id="demo-note">Tap tiles that add up to the order.</p>
+          <div class="home-try-actions">
             <button type="button" class="button secondary" id="demo-next">Next order</button>
-          </div>
-          <div class="sample-note">
-            <p>Start with the largest tile that still fits. For 13: <strong>8 + 4 + 1</strong>, also <span class="mono">1101</span> in four bits.</p>
-            <div class="demo-board static" aria-label="Tiles 8, 4, and 1 selected for order 13">
-              <div class="demo-tile on" style="background:#7a4330"><span class="v">8</span><span class="b">1000</span></div>
-              <div class="demo-tile on" style="background:#5c3a2b"><span class="v">4</span><span class="b">0100</span></div>
-              <div class="demo-tile" style="background:#3a2d25"><span class="v">2</span><span class="b">0010</span></div>
-              <div class="demo-tile on" style="background:#2a2622"><span class="v">1</span><span class="b">0001</span></div>
-            </div>
-            <p class="caption">Merge equals with a swipe in the full game: 4 + 4 becomes 8.</p>
-            <p><a class="button" href="binary/">Open Bit Merge</a></p>
+            <a class="button" href="binary/">Open Bit Merge</a>
           </div>
         </div>
       </section>
 
-      <section class="section rules" id="rules">
-        <h2>How this arcade works</h2>
-        <ol class="steps">
-          <li>
-            <strong>Pick a lesson</strong>
-            Number systems, hex defence, or Boolean vaults — each game is a separate page with its own rules.
-          </li>
-          <li>
-            <strong>Play in the browser</strong>
-            No install. Scores and stars stay on this device unless you clear site data.
-          </li>
-          <li>
-            <strong>Use it in class</strong>
-            Unlock with the shared password, then let students rotate through the bench.
-          </li>
-        </ol>
+      <section class="home-close" aria-labelledby="close-title">
+        <h2 id="close-title">For class, in the browser</h2>
+        <p>Unlock once with the shared password. Scores stay on the device. Subnet masks come later.</p>
       </section>
     </main>
 
-    <footer class="colophon">
-      <p>Gamify is a lesson arcade for computing class — not only binary drills.</p>
-      <p>Scores stay in this browser.</p>
+    <footer class="home-foot">
+      <p>Gamify · computing lessons as games</p>
+      <p>Scores stay in this browser</p>
     </footer>
   </div>
-  <noscript>The sample board and the games need JavaScript.</noscript>
+
+  <noscript>The warm-up board and the games need JavaScript.</noscript>
   <script src="js/bit-merge-logic.js"></script>
-  <script src="js/landing.js?v=48"></script>
+  <script src="js/landing.js?v=49"></script>
 </body>
 </html>
