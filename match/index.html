@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bit Match — Gamify</title>
+  <meta name="description" content="Flip cards to match the same value across binary, decimal, and hex. Solo, time blitz, vs bot, or two-player duel.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Gamify">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/site.css?v=47">
+  <script src="../js/gate.js?v=47"></script>
+</head>
+<body data-game="bit-match">
+  <a class="skip" href="#m-board">Skip to the board</a>
+  <div class="shell bm-match-shell">
+    <header class="mast">
+      <a class="brand" href="../">Gamify</a>
+      <nav aria-label="Lessons">
+        <a href="../binary/">Bit Merge</a>
+        <a href="../drill/">Binary Drill</a>
+        <a href="./" aria-current="page">Bit Match</a>
+        <a href="../hex/">Hex Defender</a>
+        <a href="../gates/">Logic Heist</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="m-shell">
+        <section class="m-controls-bar">
+          <div class="m-control-group">
+            <span class="m-ctrl-lbl">Mode</span>
+            <div class="m-seg" id="m-playmode-seg">
+              <button type="button" class="m-seg-btn active" data-pmode="solo">Solo</button>
+              <button type="button" class="m-seg-btn" data-pmode="blitz">Time Blitz</button>
+              <button type="button" class="m-seg-btn" data-pmode="bot">vs Bot</button>
+              <button type="button" class="m-seg-btn" data-pmode="duel">2P Duel</button>
+            </div>
+          </div>
+
+          <div class="m-control-group hidden" id="m-bot-group">
+            <span class="m-ctrl-lbl">Bot</span>
+            <div class="m-seg" id="m-bot-seg">
+              <button type="button" class="m-seg-btn" data-bot="rookie">Rookie</button>
+              <button type="button" class="m-seg-btn active" data-bot="scholar">Scholar</button>
+              <button type="button" class="m-seg-btn" data-bot="master">Master</button>
+            </div>
+          </div>
+
+          <div class="m-control-group">
+            <span class="m-ctrl-lbl">Systems</span>
+            <div class="m-seg" id="m-mode-seg">
+              <button type="button" class="m-seg-btn active" data-sys="bin-dec">Bin ↔ Dec</button>
+              <button type="button" class="m-seg-btn" data-sys="bin-hex">Bin ↔ Hex</button>
+              <button type="button" class="m-seg-btn" data-sys="dec-hex">Dec ↔ Hex</button>
+              <button type="button" class="m-seg-btn" data-sys="mix">All 3</button>
+            </div>
+          </div>
+
+          <div class="m-control-group">
+            <span class="m-ctrl-lbl">Grid</span>
+            <div class="m-seg" id="m-grid-seg">
+              <button type="button" class="m-seg-btn" data-pairs="6">4×3</button>
+              <button type="button" class="m-seg-btn active" data-pairs="8">4×4</button>
+              <button type="button" class="m-seg-btn" data-pairs="12">6×4</button>
+            </div>
+          </div>
+
+          <div class="m-actions">
+            <button type="button" class="m-icon-btn" id="m-btn-sound" title="Toggle sound" aria-pressed="true">Sound</button>
+            <button type="button" class="m-icon-btn" id="m-btn-help" title="How to play">?</button>
+            <button type="button" class="m-btn-new" id="m-btn-restart">New deal</button>
+          </div>
+        </section>
+
+        <section class="m-hud" id="m-solo-hud">
+          <div class="m-stat">
+            <span class="m-stat-lbl">Score</span>
+            <span class="m-stat-val" id="m-score">0</span>
+          </div>
+          <div class="m-stat">
+            <span class="m-stat-lbl">Best</span>
+            <span class="m-stat-val accent-purple" id="m-best">0</span>
+          </div>
+          <div class="m-stat">
+            <span class="m-stat-lbl">Pairs</span>
+            <span class="m-stat-val" id="m-pairs-left">0 / 8</span>
+          </div>
+          <div class="m-stat">
+            <span class="m-stat-lbl">Combo</span>
+            <span class="m-stat-val accent-amber" id="m-streak">x1</span>
+          </div>
+          <div class="m-stat">
+            <span class="m-stat-lbl" id="m-timer-lbl">Time</span>
+            <span class="m-stat-val" id="m-timer">0:00</span>
+          </div>
+          <button type="button" class="m-btn-hint" id="m-btn-peek" title="Briefly peek at one matching pair">
+            Peek (<span id="m-peeks-left">2</span>)
+          </button>
+        </section>
+
+        <section class="m-duel-hud hidden" id="m-duel-hud">
+          <div class="m-player-card p1 active-turn" id="m-p1-card">
+            <div class="m-p-head">
+              <span class="m-p-name" id="m-p1-name">You</span>
+              <span class="m-p-combo" id="m-p1-combo">x1</span>
+            </div>
+            <div class="m-p-score-row">
+              <span class="m-p-score" id="m-p1-score">0</span>
+              <span class="m-p-pairs" id="m-p1-pairs">0 pairs</span>
+            </div>
+          </div>
+
+          <div class="m-turn-center">
+            <span class="m-turn-pill" id="m-turn-pill">Your turn</span>
+            <span class="m-duel-rem" id="m-duel-rem">8 pairs left</span>
+          </div>
+
+          <div class="m-player-card p2" id="m-p2-card">
+            <div class="m-p-head">
+              <span class="m-p-name" id="m-p2-name">Robo-Bot</span>
+              <span class="m-p-combo" id="m-p2-combo">x1</span>
+            </div>
+            <div class="m-p-score-row">
+              <span class="m-p-score" id="m-p2-score">0</span>
+              <span class="m-p-pairs" id="m-p2-pairs">0 pairs</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="m-toast hidden" id="m-toast" role="status" aria-live="polite"></div>
+
+        <div class="m-board-wrap">
+          <div class="m-board grid-8" id="m-board" role="grid" aria-label="Memory matching cards"></div>
+        </div>
+      </div>
+
+      <section class="section tips">
+        <h2>How Bit Match works</h2>
+        <ul>
+          <li>Flip two cards. A match is the same value in different systems — for example binary <span class="mono">1010</span> and decimal <span class="mono">10</span>.</li>
+          <li>Solo and Time Blitz clear the board for score and combo. Blitz starts at 60s and adds time on each match.</li>
+          <li>vs Bot and 2P Duel: a match keeps your turn; a miss passes it. The bot remembers cards it has seen.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <p>Best scores stay in this browser.</p>
+      <p><a href="../">All lessons</a></p>
+    </footer>
+  </div>
+
+  <div class="m-modal-backdrop hidden" id="m-modal-help" role="dialog" aria-modal="true" aria-labelledby="m-help-title">
+    <div class="m-modal">
+      <div class="m-modal-head">
+        <h2 id="m-help-title">How to play Bit Match</h2>
+        <button type="button" class="m-close-btn" data-close="m-modal-help" aria-label="Close">×</button>
+      </div>
+      <div class="m-modal-body">
+        <p>
+          All cards start face down. Flip two cards to match values that are
+          <strong>equal across different number systems</strong>.
+        </p>
+        <div class="m-ex-pair">
+          <div class="m-ex-card bin">
+            <span class="m-badge">BIN</span>
+            <strong>1010</strong>
+          </div>
+          <span class="m-eq-sign">=</span>
+          <div class="m-ex-card dec">
+            <span class="m-badge">DEC</span>
+            <strong>10</strong>
+          </div>
+          <span class="m-eq-sign">=</span>
+          <div class="m-ex-card hex">
+            <span class="m-badge">HEX</span>
+            <strong>0x0A</strong>
+          </div>
+        </div>
+        <ul>
+          <li><strong>Solo:</strong> Clear the board quickly. Consecutive matches build a combo multiplier.</li>
+          <li><strong>Time Blitz:</strong> Start with 60s. Every match adds +4s.</li>
+          <li><strong>vs Bot / 2P Duel:</strong> Match to keep your turn. Miss and the other side plays.</li>
+        </ul>
+      </div>
+      <div class="m-modal-foot">
+        <button type="button" class="m-btn-primary m-close-btn" data-close="m-modal-help">Start playing</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="m-modal-backdrop hidden" id="m-modal-win" role="dialog" aria-modal="true">
+    <div class="m-modal m-win-modal">
+      <span class="m-win-tag" id="m-win-tag">Board cleared</span>
+      <h2 id="m-win-title">All pairs matched</h2>
+      <div class="m-stars" id="m-win-stars">★★★</div>
+      <div class="m-win-stats">
+        <div>
+          <span class="m-ws-val" id="m-win-stat1">0</span>
+          <span class="m-ws-lbl" id="m-win-lbl1">Score</span>
+        </div>
+        <div>
+          <span class="m-ws-val" id="m-win-stat2">0:00</span>
+          <span class="m-ws-lbl" id="m-win-lbl2">Time</span>
+        </div>
+        <div>
+          <span class="m-ws-val" id="m-win-stat3">100%</span>
+          <span class="m-ws-lbl" id="m-win-lbl3">Accuracy</span>
+        </div>
+      </div>
+      <div class="m-review-box">
+        <span class="m-review-title">Conversion recap</span>
+        <div class="m-review-list" id="m-review-list"></div>
+      </div>
+      <div class="m-modal-foot center">
+        <button type="button" class="m-btn-primary" id="m-btn-play-again">Deal rematch</button>
+      </div>
+    </div>
+  </div>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="../js/bit-match-game.js?v=47"></script>
+</body>
+</html>

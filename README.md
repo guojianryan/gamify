@@ -8,7 +8,7 @@ Open it with any static server:
 python3 -m http.server 8000
 ```
 
-Then visit `/`, `/binary/` (Bit Merge), `/drill/` (Binary Drill), `/hex/` (Hex Defender), and `/gates/` (Logic Heist).
+Then visit `/`, `/binary/` (Bit Merge), `/drill/` (Binary Drill), `/match/` (Bit Match), `/hex/` (Hex Defender), and `/gates/` (Logic Heist).
 
 Pages open behind a class password gate. The page stores only the SHA-256 hash of the password (`js/gate.js`); a correct unlock is remembered for the browser tab via `sessionStorage`.
 
@@ -43,6 +43,16 @@ The original 8-bit conversion race. Set bits for a decimal, or type the decimal 
 ```bash
 node --test test/binary-logic.test.js
 ```
+
+
+## Bit Match
+
+Memory pairs across number systems. Flip two cards that show the same value in binary, decimal, or hex.
+
+- Modes: Solo, Time Blitz, vs Bot, and 2P hotseat duel.
+- Systems: Bin↔Dec, Bin↔Hex, Dec↔Hex, or mixed pairs.
+- Best scores stay in this browser (`localStorage` key `bitmatch_best_scores_v1`).
+- Lives at `/match/`.
 
 ## Hex Defender
 
