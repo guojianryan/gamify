@@ -10,7 +10,7 @@ python3 -m http.server 8000
 
 Then visit `/`, `/binary/` (Bit Merge), `/drill/` (Binary Drill), `/match/` (Bit Match), `/hex/` (Hex Defender), and `/gates/` (Logic Heist).
 
-Pages open behind a class password gate. The page stores only the SHA-256 hash of the password (`js/gate.js`); a correct unlock is remembered for the browser tab via `sessionStorage`.
+Pages open behind a class question gate. `js/gate.js` stores only SHA-256 hashes of lowercase answers; a correct unlock is remembered for the browser tab via `sessionStorage`.
 
 ```bash
 node --test test/gate.test.js

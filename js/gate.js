@@ -1,6 +1,6 @@
-// Class site gate: unlock with a shared password checked via SHA-256,
+// Class site gate: unlock with a random class question checked via SHA-256,
 // or with Google via Supabase Auth.
-// Only the hash is stored in the page — never the plaintext password.
+// Only answer hashes are stored — never plaintext answers.
 (function (root, factory) {
   var api = factory(root);
   if (typeof module === 'object' && module.exports) {
@@ -12,15 +12,61 @@
 })(typeof self !== 'undefined' ? self : this, function (root) {
   'use strict';
 
-  // SHA-256 of the shared class password (plaintext is not stored here).
-  var PASS_HASH =
-    '967bfea313154dfde026e22bda012ad3ca4a015949a17531db1f39c2688eb00f';
-  var STORAGE_KEY = 'gamify.gate';
+  var SESSION_MARK = 'unlocked';
+  var STORAGE_KEY = 'gamify.gate.v2';
+
+  // Add more prompts later. Each hashes entry is SHA-256 of a lowercase answer.
+  var QUESTIONS = [
+    {
+      prompt: 'What is the last name of an ICT teacher?',
+      hashes: [
+        'e900bde6a34737d8bd9ebc065a1ac55a24b1015f62dbc024f17d1431e5b72a1b',
+        '668bc8694fd66c37416b5875cb58aac9f1f9563ee32b6099a81d3c41f8773802'
+      ]
+    },
+    {
+      prompt: 'What is the short name of our school?',
+      hashes: [
+        'a5b15f661af9251f213fdebaeb2022cd7a9670c8dc252624672651d7bb7a07f6'
+      ]
+    },
+    {
+      prompt: 'Which road is our school on?',
+      hashes: [
+        'a942c846892e4ee67f9d1222dae8bf6af9c701f2e3f553ab0079097e67958b8b'
+      ]
+    },
+    {
+      prompt: 'What is the room number of an ICT room?',
+      hashes: [
+        '02d0654cd380a426b7fd7eb116acce0078ac23240fb09076cf67024cbc12c50d',
+        '3840d44de8bbe09b42998250608525028d4d74314d1260ae64c0701f36612bf6'
+      ]
+    },
+    {
+      prompt: 'Which supermarket is next to our school?',
+      hashes: [
+        '635c76f25c7707bcf75564d22db9f8a46f528a48db6f27774a552ab93e33ce2d'
+      ]
+    },
+    {
+      prompt: "What is the name of our school's Christmas event?",
+      hashes: [
+        '131a0b6c32e4f927894683e6a932b0e11bd26a4e23e20cb59d744734418f95d2'
+      ]
+    },
+    {
+      prompt: 'Which city is our school in?',
+      hashes: [
+        '21bd3229a131a2cc251bf2dde8a900bd318d92c7aad7d33e72e54f581c306e86'
+      ]
+    }
+  ];
 
   // Public Supabase client config is loaded from the class-gate-config service.
   var CONFIG_API = 'https://class-gate-config.apps.grok.bot/api/supabase-config';
   var ALLOWED_EMAIL_DOMAIN = 'learning.gsis.edu.hk';
-  // Set true to restore Google SSO. Password unlock stays available either way.
+  // Set true to restore Google SSO. Question unlock stays available either way.
   var GOOGLE_SSO_ENABLED = false;
   var SUPABASE_CDN =
     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js';
@@ -46,6 +92,18 @@
     return subtle.digest('SHA-256', data).then(toHex);
   }
 
+  function normalizeAnswer(text) {
+    return String(text || '')
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, ' ');
+  }
+
+  function pickQuestion() {
+    var index = Math.floor(Math.random() * QUESTIONS.length);
+    return QUESTIONS[index] || QUESTIONS[0];
+  }
+
   function readUnlock() {
     try {
       return typeof sessionStorage !== 'undefined'
@@ -56,10 +114,10 @@
     }
   }
 
-  function writeUnlock(hash) {
+  function writeUnlock() {
     try {
       if (typeof sessionStorage !== 'undefined') {
-        sessionStorage.setItem(STORAGE_KEY, hash);
+        sessionStorage.setItem(STORAGE_KEY, SESSION_MARK);
       }
     } catch (error) {
       /* ignore quota / private mode */
@@ -67,17 +125,21 @@
   }
 
   function isUnlocked() {
-    return readUnlock() === PASS_HASH;
+    return readUnlock() === SESSION_MARK;
   }
 
-  function checkPassword(password) {
-    return sha256Hex(password).then(function (hash) {
-      return hash === PASS_HASH;
+  function checkAnswer(question, answer) {
+    var entered = normalizeAnswer(answer);
+    if (!entered || !question || !question.hashes) {
+      return Promise.resolve(false);
+    }
+    return sha256Hex(entered).then(function (hash) {
+      return question.hashes.indexOf(hash) !== -1;
     });
   }
 
   function unlock() {
-    writeUnlock(PASS_HASH);
+    writeUnlock();
     document.documentElement.classList.remove('site-locked');
     var gate = document.getElementById('site-gate');
     if (gate) gate.remove();
@@ -169,6 +231,7 @@
 
   function buildGate() {
     if (document.getElementById('site-gate')) return;
+    var question = pickQuestion();
     var gate = document.createElement('div');
     gate.id = 'site-gate';
     gate.className = 'site-gate';
@@ -176,19 +239,19 @@
     gate.setAttribute('aria-modal', 'true');
     gate.setAttribute('aria-labelledby', 'site-gate-title');
     var deck = GOOGLE_SSO_ENABLED
-      ? 'This lesson arcade is locked for class. Ask your teacher for the password, or sign in with a learning.gsis.edu.hk Google account.'
-      : 'This lesson arcade is locked for class. Ask your teacher for the password.';
+      ? 'This lesson arcade is locked for class. Answer one class question, or sign in with a learning.gsis.edu.hk Google account.'
+      : 'This lesson arcade is locked for class. Answer one class question to continue.';
     var googleBlock = GOOGLE_SSO_ENABLED
       ? '<div class="site-gate-divider" aria-hidden="true"><span>or</span></div>' +
         '<button class="button site-gate-google" id="site-gate-google" type="button">Continue with Google</button>'
       : '';
     gate.innerHTML =
-      '<form class="site-gate-card" id="site-gate-form" autocomplete="current-password">' +
+      '<form class="site-gate-card" id="site-gate-form" autocomplete="off">' +
       '<p class="kicker">Class access</p>' +
-      '<h1 id="site-gate-title">Enter the password</h1>' +
+      '<h1 id="site-gate-title">Class check</h1>' +
       '<p class="site-gate-deck">' + deck + '</p>' +
-      '<label class="site-gate-lab" for="site-gate-input">Password</label>' +
-      '<input id="site-gate-input" class="site-gate-input" type="password" name="password" required autofocus autocomplete="current-password" spellcheck="false">' +
+      '<label class="site-gate-lab" for="site-gate-input">' + question.prompt + '</label>' +
+      '<input id="site-gate-input" class="site-gate-input" type="text" name="answer" required autofocus autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">' +
       '<p class="site-gate-err" hidden></p>' +
       '<button class="button" type="submit">Unlock</button>' +
       googleBlock +
@@ -202,15 +265,16 @@
       event.preventDefault();
       var value = input.value;
       form.querySelector('.site-gate-err').hidden = true;
-      checkPassword(value).then(function (ok) {
+      checkAnswer(question, value).then(function (ok) {
         if (!ok) {
-          showError(form, 'That password does not match.');
-          input.select();
+          showError(form, 'That answer does not match.');
+          input.value = '';
+          input.focus();
           return;
         }
         unlock();
       }).catch(function () {
-        showError(form, 'Could not check the password in this browser.');
+        showError(form, 'Could not check the answer in this browser.');
       });
     });
     if (googleBtn) {
@@ -222,7 +286,7 @@
             form,
             error && error.message === 'Supabase is not configured'
               ? 'Google sign-in is not configured yet.'
-              : 'Google sign-in failed. Try again, or use the class password.'
+              : 'Google sign-in failed. Try again, or answer the class question.'
           );
           googleBtn.disabled = false;
         });
@@ -263,10 +327,12 @@
 
   return {
     GOOGLE_SSO_ENABLED: GOOGLE_SSO_ENABLED,
-    PASS_HASH: PASS_HASH,
+    QUESTIONS: QUESTIONS,
+    SESSION_MARK: SESSION_MARK,
     STORAGE_KEY: STORAGE_KEY,
     sha256Hex: sha256Hex,
-    checkPassword: checkPassword,
+    normalizeAnswer: normalizeAnswer,
+    checkAnswer: checkAnswer,
     isUnlocked: isUnlocked,
     unlock: unlock,
     boot: boot
