@@ -1,4 +1,5 @@
-// Class site gate: unlock with a shared password checked via SHA-256.
+// Class site gate: unlock with a shared password checked via SHA-256,
+// or with Google via Supabase Auth.
 // Only the hash is stored in the page — never the plaintext password.
 (function (root, factory) {
   var api = factory();
@@ -15,6 +16,12 @@
   var PASS_HASH =
     '967bfea313154dfde026e22bda012ad3ca4a015949a17531db1f39c2688eb00f';
   var STORAGE_KEY = 'gamify.gate';
+
+  // Public Supabase client config (anon key is safe in the browser).
+  var SUPABASE_URL = '';
+  var SUPABASE_ANON_KEY = '';
+  var SUPABASE_CDN =
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js';
 
   function toHex(buffer) {
     var bytes = new Uint8Array(buffer);
@@ -81,6 +88,57 @@
     note.hidden = false;
   }
 
+  function loadSupabase() {
+    if (root.supabase && root.supabase.createClient) {
+      return Promise.resolve(root.supabase);
+    }
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = SUPABASE_CDN;
+      script.async = true;
+      script.onload = function () {
+        if (root.supabase && root.supabase.createClient) resolve(root.supabase);
+        else reject(new Error('Supabase failed to load'));
+      };
+      script.onerror = function () {
+        reject(new Error('Supabase failed to load'));
+      };
+      document.head.appendChild(script);
+    });
+  }
+
+  function getSupabaseClient() {
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+      return Promise.reject(new Error('Supabase is not configured'));
+    }
+    return loadSupabase().then(function (sb) {
+      return sb.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    });
+  }
+
+  function unlockFromGoogleSession() {
+    return getSupabaseClient().then(function (client) {
+      return client.auth.getSession().then(function (result) {
+        if (result.data && result.data.session) {
+          unlock();
+          return true;
+        }
+        return false;
+      });
+    });
+  }
+
+  function signInWithGoogle() {
+    return getSupabaseClient().then(function (client) {
+      return client.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin }
+      }).then(function (result) {
+        if (result.error) throw result.error;
+      });
+    });
+  }
+
   function buildGate() {
     if (document.getElementById('site-gate')) return;
     var gate = document.createElement('div');
@@ -93,16 +151,19 @@
       '<form class="site-gate-card" id="site-gate-form" autocomplete="current-password">' +
       '<p class="kicker">Class access</p>' +
       '<h1 id="site-gate-title">Enter the password</h1>' +
-      '<p class="site-gate-deck">This lesson arcade is locked for class. Ask your teacher for the password.</p>' +
+      '<p class="site-gate-deck">This lesson arcade is locked for class. Ask your teacher for the password, or sign in with Google.</p>' +
       '<label class="site-gate-lab" for="site-gate-input">Password</label>' +
       '<input id="site-gate-input" class="site-gate-input" type="password" name="password" required autofocus autocomplete="current-password" spellcheck="false">' +
       '<p class="site-gate-err" hidden></p>' +
       '<button class="button" type="submit">Unlock</button>' +
+      '<div class="site-gate-divider" aria-hidden="true"><span>or</span></div>' +
+      '<button class="button site-gate-google" id="site-gate-google" type="button">Continue with Google</button>' +
       '</form>';
     document.body.appendChild(gate);
 
     var form = document.getElementById('site-gate-form');
     var input = document.getElementById('site-gate-input');
+    var googleBtn = document.getElementById('site-gate-google');
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       var value = input.value;
@@ -118,6 +179,19 @@
         showError(form, 'Could not check the password in this browser.');
       });
     });
+    googleBtn.addEventListener('click', function () {
+      form.querySelector('.site-gate-err').hidden = true;
+      googleBtn.disabled = true;
+      signInWithGoogle().catch(function (error) {
+        showError(
+          form,
+          error && error.message === 'Supabase is not configured'
+            ? 'Google sign-in is not configured yet.'
+            : 'Google sign-in failed. Try again, or use the class password.'
+        );
+        googleBtn.disabled = false;
+      });
+    });
     setTimeout(function () {
       input.focus();
     }, 0);
@@ -130,11 +204,21 @@
       return;
     }
     document.documentElement.classList.add('site-locked');
-    function start() {
+
+    function startGate() {
       buildGate();
     }
-    if (document.body) start();
-    else document.addEventListener('DOMContentLoaded', start);
+
+    unlockFromGoogleSession()
+      .then(function (ok) {
+        if (ok) return;
+        if (document.body) startGate();
+        else document.addEventListener('DOMContentLoaded', startGate);
+      })
+      .catch(function () {
+        if (document.body) startGate();
+        else document.addEventListener('DOMContentLoaded', startGate);
+      });
   }
 
   return {
