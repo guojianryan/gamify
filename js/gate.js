@@ -11,18 +11,52 @@
   'use strict';
 
   var STORAGE_KEY = 'gamify.gate';
+  var DENY_KEY = 'gamify.gate.deny';
   var CONFIG_API = 'https://class-gate-config.apps.grok.bot/api/supabase-config';
   var ALLOWED_EMAIL_DOMAIN = 'learning.gsis.edu.hk';
   var SUPABASE_CDN =
-    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js';
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.js';
+
+  var clientPromise = null;
 
   function writeUnlock() {
     try {
       if (typeof sessionStorage !== 'undefined') {
         sessionStorage.setItem(STORAGE_KEY, 'google');
+        sessionStorage.removeItem(DENY_KEY);
       }
     } catch (error) {
       /* ignore quota / private mode */
+    }
+  }
+
+  function markDenied(message) {
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.setItem(DENY_KEY, message || '1');
+      }
+    } catch (error) {
+      /* ignore */
+    }
+  }
+
+  function readDenied() {
+    try {
+      return typeof sessionStorage !== 'undefined'
+        ? sessionStorage.getItem(DENY_KEY)
+        : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function clearDenied() {
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.removeItem(DENY_KEY);
+      }
+    } catch (error) {
+      /* ignore */
     }
   }
 
@@ -72,11 +106,20 @@
   }
 
   function getSupabaseClient() {
-    return fetchSupabaseConfig().then(function (cfg) {
+    if (clientPromise) return clientPromise;
+    clientPromise = fetchSupabaseConfig().then(function (cfg) {
       return loadSupabase().then(function (sb) {
-        return sb.createClient(cfg.url, cfg.anonKey);
+        return sb.createClient(cfg.url, cfg.anonKey, {
+          auth: {
+            detectSessionInUrl: true,
+            persistSession: true,
+            autoRefreshToken: true,
+            flowType: 'pkce'
+          }
+        });
       });
     });
+    return clientPromise;
   }
 
   function isAllowedGoogleEmail(email) {
@@ -86,37 +129,71 @@
     return email.slice(at + 1).toLowerCase() === ALLOWED_EMAIL_DOMAIN;
   }
 
+  function cleanAuthParams() {
+    try {
+      var url = new URL(window.location.href);
+      var changed = false;
+      ['code', 'state', 'error', 'error_description'].forEach(function (key) {
+        if (url.searchParams.has(key)) {
+          url.searchParams.delete(key);
+          changed = true;
+        }
+      });
+      if (window.location.hash && window.location.hash.indexOf('access_token') !== -1) {
+        url.hash = '';
+        changed = true;
+      }
+      if (changed) {
+        window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+      }
+    } catch (error) {
+      /* ignore */
+    }
+  }
+
+  function acceptSession(client, session) {
+    if (!session) return Promise.resolve(false);
+    var email = (session.user && session.user.email) || '';
+    if (!isAllowedGoogleEmail(email)) {
+      markDenied('Use a learning.gsis.edu.hk Google account.');
+      return client.auth.signOut().then(function () {
+        return false;
+      });
+    }
+    clearDenied();
+    cleanAuthParams();
+    unlock();
+    return Promise.resolve(true);
+  }
+
   function unlockFromGoogleSession() {
     return getSupabaseClient().then(function (client) {
-      return client.auth.getSession().then(function (result) {
-        var session = result.data && result.data.session;
-        if (!session) return false;
-        var email = (session.user && session.user.email) || '';
-        if (!isAllowedGoogleEmail(email)) {
-          return client.auth.signOut().then(function () {
-            try {
-              if (typeof sessionStorage !== 'undefined') {
-                sessionStorage.removeItem(STORAGE_KEY);
-              }
-            } catch (error) {
-              /* ignore */
-            }
-            return false;
-          });
-        }
-        unlock();
-        return true;
+      var url = new URL(window.location.href);
+      var prepare = Promise.resolve();
+      if (url.searchParams.has('code')) {
+        prepare = client.auth.exchangeCodeForSession(window.location.href).then(function (result) {
+          if (result.error) throw result.error;
+        });
+      }
+      return prepare.then(function () {
+        return client.auth.getSession();
+      }).then(function (result) {
+        return acceptSession(client, result.data && result.data.session);
       });
     });
   }
 
   function signInWithGoogle() {
     return getSupabaseClient().then(function (client) {
+      clearDenied();
       return client.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: window.location.origin,
-          queryParams: { hd: ALLOWED_EMAIL_DOMAIN }
+          redirectTo: window.location.origin + '/',
+          queryParams: {
+            hd: ALLOWED_EMAIL_DOMAIN,
+            prompt: 'select_account'
+          }
         }
       }).then(function (result) {
         if (result.error) throw result.error;
@@ -144,18 +221,34 @@
 
     var card = gate.querySelector('.site-gate-card');
     var googleBtn = document.getElementById('site-gate-google');
+    var denied = readDenied();
+    if (denied && denied !== '1') {
+      showError(card, denied);
+    }
+
     googleBtn.addEventListener('click', function () {
       card.querySelector('.site-gate-err').hidden = true;
       googleBtn.disabled = true;
       signInWithGoogle().catch(function (error) {
-        showError(
-          card,
-          error && error.message === 'Supabase is not configured'
-            ? 'Google sign-in is not configured yet.'
-            : 'Google sign-in failed. Try again.'
-        );
+        var message = 'Google sign-in failed. Try again.';
+        if (error && error.message === 'Supabase is not configured') {
+          message = 'Google sign-in is not configured yet.';
+        } else if (error && error.message) {
+          message = error.message;
+        }
+        showError(card, message);
         googleBtn.disabled = false;
       });
+    });
+
+    getSupabaseClient().then(function (client) {
+      client.auth.onAuthStateChange(function (event, session) {
+        if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') {
+          acceptSession(client, session);
+        }
+      });
+    }).catch(function () {
+      /* gate stays visible */
     });
   }
 
