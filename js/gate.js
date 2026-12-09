@@ -19,6 +19,7 @@
 
   // Public Supabase client config is loaded from the class-gate-config service.
   var CONFIG_API = 'https://class-gate-config.apps.grok.bot/api/supabase-config';
+  var ALLOWED_EMAIL_DOMAIN = 'learning.gsis.edu.hk';
   var SUPABASE_CDN =
     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js';
 
@@ -126,14 +127,26 @@
     });
   }
 
+  function isAllowedGoogleEmail(email) {
+    if (!email || typeof email !== 'string') return false;
+    var at = email.lastIndexOf('@');
+    if (at < 0) return false;
+    return email.slice(at + 1).toLowerCase() === ALLOWED_EMAIL_DOMAIN;
+  }
+
   function unlockFromGoogleSession() {
     return getSupabaseClient().then(function (client) {
       return client.auth.getSession().then(function (result) {
-        if (result.data && result.data.session) {
-          unlock();
-          return true;
+        var session = result.data && result.data.session;
+        if (!session) return false;
+        var email = (session.user && session.user.email) || '';
+        if (!isAllowedGoogleEmail(email)) {
+          return client.auth.signOut().then(function () {
+            return false;
+          });
         }
-        return false;
+        unlock();
+        return true;
       });
     });
   }
@@ -142,7 +155,10 @@
     return getSupabaseClient().then(function (client) {
       return client.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: window.location.origin }
+        options: {
+          redirectTo: window.location.origin,
+          queryParams: { hd: ALLOWED_EMAIL_DOMAIN }
+        }
       }).then(function (result) {
         if (result.error) throw result.error;
       });
@@ -161,7 +177,7 @@
       '<form class="site-gate-card" id="site-gate-form" autocomplete="current-password">' +
       '<p class="kicker">Class access</p>' +
       '<h1 id="site-gate-title">Enter the password</h1>' +
-      '<p class="site-gate-deck">This lesson arcade is locked for class. Ask your teacher for the password, or sign in with Google.</p>' +
+      '<p class="site-gate-deck">This lesson arcade is locked for class. Ask your teacher for the password, or sign in with a learning.gsis.edu.hk Google account.</p>' +
       '<label class="site-gate-lab" for="site-gate-input">Password</label>' +
       '<input id="site-gate-input" class="site-gate-input" type="password" name="password" required autofocus autocomplete="current-password" spellcheck="false">' +
       '<p class="site-gate-err" hidden></p>' +
