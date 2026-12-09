@@ -2,6 +2,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const Gate = require('../js/gate.js');
 
+test('GOOGLE_SSO_ENABLED is off until restored', () => {
+  assert.equal(Gate.GOOGLE_SSO_ENABLED, false);
+});
+
 test('ALLOWED_EMAIL_DOMAIN is the school Google domain', () => {
   assert.equal(Gate.ALLOWED_EMAIL_DOMAIN, 'learning.gsis.edu.hk');
 });

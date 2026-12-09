@@ -14,6 +14,9 @@
   var DENY_KEY = 'gamify.gate.deny';
   var CONFIG_API = 'https://class-gate-config.apps.grok.bot/api/supabase-config';
   var ALLOWED_EMAIL_DOMAIN = 'learning.gsis.edu.hk';
+
+  // Set true to restore Google SSO. Keep the rest of this file intact.
+  var GOOGLE_SSO_ENABLED = false;
   var SUPABASE_CDN =
     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.js';
 
@@ -254,6 +257,8 @@
 
   function boot() {
     if (typeof document === 'undefined') return;
+    // Restore Google SSO by setting GOOGLE_SSO_ENABLED to true above.
+    if (!GOOGLE_SSO_ENABLED) return;
     document.documentElement.classList.add('site-locked');
 
     function startGate() {
@@ -273,6 +278,7 @@
   }
 
   return {
+    GOOGLE_SSO_ENABLED: GOOGLE_SSO_ENABLED,
     STORAGE_KEY: STORAGE_KEY,
     ALLOWED_EMAIL_DOMAIN: ALLOWED_EMAIL_DOMAIN,
     isAllowedGoogleEmail: isAllowedGoogleEmail,
