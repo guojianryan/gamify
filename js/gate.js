@@ -18,7 +18,7 @@
   // Add more prompts later. Each hashes entry is SHA-256 of a lowercase answer.
   var QUESTIONS = [
     {
-      prompt: 'What is the last name of an ICT teacher?',
+      prompt: 'What is the name of an ICT teacher at our school?',
       hashes: [
         'e900bde6a34737d8bd9ebc065a1ac55a24b1015f62dbc024f17d1431e5b72a1b',
         '668bc8694fd66c37416b5875cb58aac9f1f9563ee32b6099a81d3c41f8773802'
@@ -37,7 +37,7 @@
       ]
     },
     {
-      prompt: 'What is the room number of an ICT room?',
+      prompt: 'What is the room number of an ICT room at our school?',
       hashes: [
         '02d0654cd380a426b7fd7eb116acce0078ac23240fb09076cf67024cbc12c50d',
         '3840d44de8bbe09b42998250608525028d4d74314d1260ae64c0701f36612bf6'
