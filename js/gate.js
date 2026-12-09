@@ -1,4 +1,6 @@
-// Class site gate: unlock with Google via Supabase Auth for school accounts.
+// Class site gate: unlock with a shared password checked via SHA-256,
+// or with Google via Supabase Auth.
+// Only the hash is stored in the page — never the plaintext password.
 (function (root, factory) {
   var api = factory(root);
   if (typeof module === 'object' && module.exports) {
@@ -10,68 +12,79 @@
 })(typeof self !== 'undefined' ? self : this, function (root) {
   'use strict';
 
+  // SHA-256 of the shared class password (plaintext is not stored here).
+  var PASS_HASH =
+    '967bfea313154dfde026e22bda012ad3ca4a015949a17531db1f39c2688eb00f';
   var STORAGE_KEY = 'gamify.gate';
-  var DENY_KEY = 'gamify.gate.deny';
+
+  // Public Supabase client config is loaded from the class-gate-config service.
   var CONFIG_API = 'https://class-gate-config.apps.grok.bot/api/supabase-config';
   var ALLOWED_EMAIL_DOMAIN = 'learning.gsis.edu.hk';
-
-  // Set true to restore Google SSO. Keep the rest of this file intact.
+  // Set true to restore Google SSO. Password unlock stays available either way.
   var GOOGLE_SSO_ENABLED = false;
   var SUPABASE_CDN =
-    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.js';
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js';
 
-  var clientPromise = null;
-
-  function writeUnlock() {
-    try {
-      if (typeof sessionStorage !== 'undefined') {
-        sessionStorage.setItem(STORAGE_KEY, 'google');
-        sessionStorage.removeItem(DENY_KEY);
-      }
-    } catch (error) {
-      /* ignore quota / private mode */
+  function toHex(buffer) {
+    var bytes = new Uint8Array(buffer);
+    var out = '';
+    var i;
+    for (i = 0; i < bytes.length; i += 1) {
+      out += bytes[i].toString(16).padStart(2, '0');
     }
+    return out;
   }
 
-  function markDenied(message) {
-    try {
-      if (typeof sessionStorage !== 'undefined') {
-        sessionStorage.setItem(DENY_KEY, message || '1');
-      }
-    } catch (error) {
-      /* ignore */
+  function sha256Hex(text) {
+    var subtle =
+      (typeof crypto !== 'undefined' && crypto.subtle) ||
+      (typeof require === 'function' && require('crypto').webcrypto && require('crypto').webcrypto.subtle);
+    if (!subtle) {
+      return Promise.reject(new Error('SHA-256 is not available in this browser.'));
     }
+    var data = new TextEncoder().encode(String(text));
+    return subtle.digest('SHA-256', data).then(toHex);
   }
 
-  function readDenied() {
+  function readUnlock() {
     try {
       return typeof sessionStorage !== 'undefined'
-        ? sessionStorage.getItem(DENY_KEY)
+        ? sessionStorage.getItem(STORAGE_KEY)
         : null;
     } catch (error) {
       return null;
     }
   }
 
-  function clearDenied() {
+  function writeUnlock(hash) {
     try {
       if (typeof sessionStorage !== 'undefined') {
-        sessionStorage.removeItem(DENY_KEY);
+        sessionStorage.setItem(STORAGE_KEY, hash);
       }
     } catch (error) {
-      /* ignore */
+      /* ignore quota / private mode */
     }
   }
 
+  function isUnlocked() {
+    return readUnlock() === PASS_HASH;
+  }
+
+  function checkPassword(password) {
+    return sha256Hex(password).then(function (hash) {
+      return hash === PASS_HASH;
+    });
+  }
+
   function unlock() {
-    writeUnlock();
+    writeUnlock(PASS_HASH);
     document.documentElement.classList.remove('site-locked');
     var gate = document.getElementById('site-gate');
     if (gate) gate.remove();
   }
 
-  function showError(rootEl, message) {
-    var note = rootEl.querySelector('.site-gate-err');
+  function showError(form, message) {
+    var note = form.querySelector('.site-gate-err');
     if (!note) return;
     note.textContent = message;
     note.hidden = false;
@@ -109,20 +122,11 @@
   }
 
   function getSupabaseClient() {
-    if (clientPromise) return clientPromise;
-    clientPromise = fetchSupabaseConfig().then(function (cfg) {
+    return fetchSupabaseConfig().then(function (cfg) {
       return loadSupabase().then(function (sb) {
-        return sb.createClient(cfg.url, cfg.anonKey, {
-          auth: {
-            detectSessionInUrl: true,
-            persistSession: true,
-            autoRefreshToken: true,
-            flowType: 'pkce'
-          }
-        });
+        return sb.createClient(cfg.url, cfg.anonKey);
       });
     });
-    return clientPromise;
   }
 
   function isAllowedGoogleEmail(email) {
@@ -132,71 +136,30 @@
     return email.slice(at + 1).toLowerCase() === ALLOWED_EMAIL_DOMAIN;
   }
 
-  function cleanAuthParams() {
-    try {
-      var url = new URL(window.location.href);
-      var changed = false;
-      ['code', 'state', 'error', 'error_description'].forEach(function (key) {
-        if (url.searchParams.has(key)) {
-          url.searchParams.delete(key);
-          changed = true;
-        }
-      });
-      if (window.location.hash && window.location.hash.indexOf('access_token') !== -1) {
-        url.hash = '';
-        changed = true;
-      }
-      if (changed) {
-        window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
-      }
-    } catch (error) {
-      /* ignore */
-    }
-  }
-
-  function acceptSession(client, session) {
-    if (!session) return Promise.resolve(false);
-    var email = (session.user && session.user.email) || '';
-    if (!isAllowedGoogleEmail(email)) {
-      markDenied('Use a learning.gsis.edu.hk Google account.');
-      return client.auth.signOut().then(function () {
-        return false;
-      });
-    }
-    clearDenied();
-    cleanAuthParams();
-    unlock();
-    return Promise.resolve(true);
-  }
-
   function unlockFromGoogleSession() {
     return getSupabaseClient().then(function (client) {
-      var url = new URL(window.location.href);
-      var prepare = Promise.resolve();
-      if (url.searchParams.has('code')) {
-        prepare = client.auth.exchangeCodeForSession(window.location.href).then(function (result) {
-          if (result.error) throw result.error;
-        });
-      }
-      return prepare.then(function () {
-        return client.auth.getSession();
-      }).then(function (result) {
-        return acceptSession(client, result.data && result.data.session);
+      return client.auth.getSession().then(function (result) {
+        var session = result.data && result.data.session;
+        if (!session) return false;
+        var email = (session.user && session.user.email) || '';
+        if (!isAllowedGoogleEmail(email)) {
+          return client.auth.signOut().then(function () {
+            return false;
+          });
+        }
+        unlock();
+        return true;
       });
     });
   }
 
   function signInWithGoogle() {
     return getSupabaseClient().then(function (client) {
-      clearDenied();
       return client.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: window.location.origin + '/',
-          queryParams: {
-            hd: ALLOWED_EMAIL_DOMAIN,
-            prompt: 'select_account'
-          }
+          redirectTo: window.location.origin,
+          queryParams: { hd: ALLOWED_EMAIL_DOMAIN }
         }
       }).then(function (result) {
         if (result.error) throw result.error;
@@ -212,76 +175,99 @@
     gate.setAttribute('role', 'dialog');
     gate.setAttribute('aria-modal', 'true');
     gate.setAttribute('aria-labelledby', 'site-gate-title');
+    var deck = GOOGLE_SSO_ENABLED
+      ? 'This lesson arcade is locked for class. Ask your teacher for the password, or sign in with a learning.gsis.edu.hk Google account.'
+      : 'This lesson arcade is locked for class. Ask your teacher for the password.';
+    var googleBlock = GOOGLE_SSO_ENABLED
+      ? '<div class="site-gate-divider" aria-hidden="true"><span>or</span></div>' +
+        '<button class="button site-gate-google" id="site-gate-google" type="button">Continue with Google</button>'
+      : '';
     gate.innerHTML =
-      '<div class="site-gate-card">' +
+      '<form class="site-gate-card" id="site-gate-form" autocomplete="current-password">' +
       '<p class="kicker">Class access</p>' +
-      '<h1 id="site-gate-title">Sign in to continue</h1>' +
-      '<p class="site-gate-deck">This lesson arcade is locked for class. Sign in with your learning.gsis.edu.hk Google account.</p>' +
+      '<h1 id="site-gate-title">Enter the password</h1>' +
+      '<p class="site-gate-deck">' + deck + '</p>' +
+      '<label class="site-gate-lab" for="site-gate-input">Password</label>' +
+      '<input id="site-gate-input" class="site-gate-input" type="password" name="password" required autofocus autocomplete="current-password" spellcheck="false">' +
       '<p class="site-gate-err" hidden></p>' +
-      '<button class="button site-gate-google" id="site-gate-google" type="button">Continue with Google</button>' +
-      '</div>';
+      '<button class="button" type="submit">Unlock</button>' +
+      googleBlock +
+      '</form>';
     document.body.appendChild(gate);
 
-    var card = gate.querySelector('.site-gate-card');
+    var form = document.getElementById('site-gate-form');
+    var input = document.getElementById('site-gate-input');
     var googleBtn = document.getElementById('site-gate-google');
-    var denied = readDenied();
-    if (denied && denied !== '1') {
-      showError(card, denied);
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var value = input.value;
+      form.querySelector('.site-gate-err').hidden = true;
+      checkPassword(value).then(function (ok) {
+        if (!ok) {
+          showError(form, 'That password does not match.');
+          input.select();
+          return;
+        }
+        unlock();
+      }).catch(function () {
+        showError(form, 'Could not check the password in this browser.');
+      });
+    });
+    if (googleBtn) {
+      googleBtn.addEventListener('click', function () {
+        form.querySelector('.site-gate-err').hidden = true;
+        googleBtn.disabled = true;
+        signInWithGoogle().catch(function (error) {
+          showError(
+            form,
+            error && error.message === 'Supabase is not configured'
+              ? 'Google sign-in is not configured yet.'
+              : 'Google sign-in failed. Try again, or use the class password.'
+          );
+          googleBtn.disabled = false;
+        });
+      });
     }
-
-    googleBtn.addEventListener('click', function () {
-      card.querySelector('.site-gate-err').hidden = true;
-      googleBtn.disabled = true;
-      signInWithGoogle().catch(function (error) {
-        var message = 'Google sign-in failed. Try again.';
-        if (error && error.message === 'Supabase is not configured') {
-          message = 'Google sign-in is not configured yet.';
-        } else if (error && error.message) {
-          message = error.message;
-        }
-        showError(card, message);
-        googleBtn.disabled = false;
-      });
-    });
-
-    getSupabaseClient().then(function (client) {
-      client.auth.onAuthStateChange(function (event, session) {
-        if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') {
-          acceptSession(client, session);
-        }
-      });
-    }).catch(function () {
-      /* gate stays visible */
-    });
+    setTimeout(function () {
+      input.focus();
+    }, 0);
   }
 
   function boot() {
     if (typeof document === 'undefined') return;
-    // Restore Google SSO by setting GOOGLE_SSO_ENABLED to true above.
-    if (!GOOGLE_SSO_ENABLED) return;
+    if (isUnlocked()) {
+      document.documentElement.classList.remove('site-locked');
+      return;
+    }
     document.documentElement.classList.add('site-locked');
 
     function startGate() {
       buildGate();
     }
 
+    function afterSessionCheck() {
+      if (document.body) startGate();
+      else document.addEventListener('DOMContentLoaded', startGate);
+    }
+    if (!GOOGLE_SSO_ENABLED) {
+      afterSessionCheck();
+      return;
+    }
     unlockFromGoogleSession()
       .then(function (ok) {
         if (ok) return;
-        if (document.body) startGate();
-        else document.addEventListener('DOMContentLoaded', startGate);
+        afterSessionCheck();
       })
-      .catch(function () {
-        if (document.body) startGate();
-        else document.addEventListener('DOMContentLoaded', startGate);
-      });
+      .catch(afterSessionCheck);
   }
 
   return {
     GOOGLE_SSO_ENABLED: GOOGLE_SSO_ENABLED,
+    PASS_HASH: PASS_HASH,
     STORAGE_KEY: STORAGE_KEY,
-    ALLOWED_EMAIL_DOMAIN: ALLOWED_EMAIL_DOMAIN,
-    isAllowedGoogleEmail: isAllowedGoogleEmail,
+    sha256Hex: sha256Hex,
+    checkPassword: checkPassword,
+    isUnlocked: isUnlocked,
     unlock: unlock,
     boot: boot
   };

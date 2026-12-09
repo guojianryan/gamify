@@ -2,18 +2,17 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const Gate = require('../js/gate.js');
 
-test('GOOGLE_SSO_ENABLED is off until restored', () => {
-  assert.equal(Gate.GOOGLE_SSO_ENABLED, false);
+test('PASS_HASH is SHA-256 of the class password', async () => {
+  assert.equal(
+    Gate.PASS_HASH,
+    '967bfea313154dfde026e22bda012ad3ca4a015949a17531db1f39c2688eb00f'
+  );
+  assert.equal(await Gate.sha256Hex('gsisict'), Gate.PASS_HASH);
+  assert.notEqual(await Gate.sha256Hex('wrong'), Gate.PASS_HASH);
 });
 
-test('ALLOWED_EMAIL_DOMAIN is the school Google domain', () => {
-  assert.equal(Gate.ALLOWED_EMAIL_DOMAIN, 'learning.gsis.edu.hk');
-});
-
-test('isAllowedGoogleEmail accepts only the school domain', () => {
-  assert.equal(Gate.isAllowedGoogleEmail('student@learning.gsis.edu.hk'), true);
-  assert.equal(Gate.isAllowedGoogleEmail('student@LEARNING.GSIS.EDU.HK'), true);
-  assert.equal(Gate.isAllowedGoogleEmail('student@gmail.com'), false);
-  assert.equal(Gate.isAllowedGoogleEmail(''), false);
-  assert.equal(Gate.isAllowedGoogleEmail(null), false);
+test('checkPassword accepts only the class password', async () => {
+  assert.equal(await Gate.checkPassword('gsisict'), true);
+  assert.equal(await Gate.checkPassword('GSISICT'), false);
+  assert.equal(await Gate.checkPassword(''), false);
 });
