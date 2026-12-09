@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img">
   <title>Gamify</title>
   <!-- Warm charcoal field, terracotta ring, sage disc, cream play mark -->
-  <rect width="32" height="32" fill="#151311"/>
+  <rect width="32" height="32" fill="#12161d"/>
   <circle cx="16" cy="16" r="14" fill="#e07a5f"/>
   <circle cx="16" cy="16" r="11.25" fill="#1e1b18"/>
   <circle cx="16" cy="16" r="9.5" fill="#7fb58a"/>
-  <path fill="#efe8dd" d="M13 10.5v11l9-5.5z"/>
+  <path fill="#e7ecf3" d="M13 10.5v11l9-5.5z"/>
 </svg>
