@@ -1,13 +1,13 @@
 // Class site gate: unlock with Google via Supabase Auth for school accounts.
 (function (root, factory) {
-  var api = factory();
+  var api = factory(root);
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
   } else {
     root.GamifyGate = api;
     api.boot();
   }
-})(typeof self !== 'undefined' ? self : this, function () {
+})(typeof self !== 'undefined' ? self : this, function (root) {
   'use strict';
 
   var STORAGE_KEY = 'gamify.gate';
