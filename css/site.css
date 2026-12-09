@@ -426,6 +426,12 @@ a.button.secondary {
   color: var(--ink);
 }
 
+.colophon .site-copy,
+body.home .home-foot .site-copy {
+  flex-basis: 100%;
+  text-align: center;
+}
+
 .ruler,
 .row {
   display: grid;
