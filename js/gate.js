@@ -17,9 +17,8 @@
     '967bfea313154dfde026e22bda012ad3ca4a015949a17531db1f39c2688eb00f';
   var STORAGE_KEY = 'gamify.gate';
 
-  // Public Supabase client config (anon key is safe in the browser).
-  var SUPABASE_URL = '';
-  var SUPABASE_ANON_KEY = '';
+  // Public Supabase client config is loaded from the class-gate-config service.
+  var CONFIG_API = 'https://class-gate-config.apps.grok.bot/api/supabase-config';
   var SUPABASE_CDN =
     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js';
 
@@ -107,12 +106,23 @@
     });
   }
 
+  function fetchSupabaseConfig() {
+    return fetch(CONFIG_API, { credentials: 'omit' }).then(function (response) {
+      if (!response.ok) throw new Error('Supabase is not configured');
+      return response.json();
+    }).then(function (data) {
+      if (!data || !data.url || !data.anonKey) {
+        throw new Error('Supabase is not configured');
+      }
+      return data;
+    });
+  }
+
   function getSupabaseClient() {
-    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-      return Promise.reject(new Error('Supabase is not configured'));
-    }
-    return loadSupabase().then(function (sb) {
-      return sb.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    return fetchSupabaseConfig().then(function (cfg) {
+      return loadSupabase().then(function (sb) {
+        return sb.createClient(cfg.url, cfg.anonKey);
+      });
     });
   }
 
