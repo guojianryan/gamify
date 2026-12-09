@@ -60,6 +60,31 @@
       hashes: [
         '21bd3229a131a2cc251bf2dde8a900bd318d92c7aad7d33e72e54f581c306e86'
       ]
+    },
+    {
+      prompt: 'What is the name of the building where the library is?',
+      hashes: [
+        'a4888af4e46c129c695ee32775a8c233f113c82e7cd4e6fd3cbb1fda5659f36a'
+      ]
+    },
+    {
+      prompt: 'What is the name of the building where the science labs are?',
+      hashes: [
+        '8c6fb1e9e37a1aea1d308c785192e1a17d71cef08c7f50a68d2e0ab292b2e7f4'
+      ]
+    },
+    {
+      prompt: 'What is the Lower building rooftop called?',
+      hashes: [
+        'f85f173dd2cbbca532d36e42de953e62a6423ce6ed293e84e9c2969e3ccaa9a3',
+        '083c36e825678969d7b639a53e224cc44bb4560f6ade8ca5679215887961b5fe'
+      ]
+    },
+    {
+      prompt: 'What language must all students learn at our school?',
+      hashes: [
+        '28561c6b68fca875e23c3e7832ec04e9de88fc97ca07420b7855fc4abd9438c9'
+      ]
     }
   ];
 
